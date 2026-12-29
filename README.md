@@ -1,10 +1,33 @@
 # Diagrams
 
-[**Open the editor**](https://untxen.github.io/Diagrams/) · [Discover the demos](https://untxen.github.io/Diagrams/?view=discover) · [Watch a video upload](https://untxen.github.io/Diagrams/?template=youtube-storage&view=play&flow=1) · [Vector search lab](https://untxen.github.io/Diagrams/?template=vector-db&view=vectors) · [42U rack planner](https://untxen.github.io/Diagrams/?template=inference-rack&view=rack)
+[**Open the editor**](https://untxen.github.io/Diagrams/) · [**Browse algorithms**](https://untxen.github.io/Diagrams/algorithms.html) · [Discover the demos](https://untxen.github.io/Diagrams/?view=discover) · [Watch a video upload](https://untxen.github.io/Diagrams/?template=youtube-storage&view=play&flow=1) · [Vector search lab](https://untxen.github.io/Diagrams/?template=vector-db&view=vectors) · [42U rack planner](https://untxen.github.io/Diagrams/?template=inference-rack&view=rack)
 
 Explore a software system, change how it works, and turn the result into a diagram, a specification or a report. Diagrams runs on GitHub Pages with no installation or build step. An optional local MCP server connects the browser to Codex or Claude Code on the same computer.
 
-## Try it
+## Visual algorithms
+
+Open **Algorithms** in the editor to explore 182 playable algorithms across 19 algorithm topics. Return with the **Diagrams** logo or the close button to keep your current canvas and undo history. The [standalone player](https://untxen.github.io/Diagrams/algorithms.html) works on its own.
+
+Use **View gallery** or press `/` to filter by topic, difficulty, recent visits or favorites. The library includes 621 built-in inputs and 13 learning paths. Each path gives you a question to investigate with the player.
+
+| Try a lesson | What to watch |
+| --- | --- |
+| [Binary search](https://untxen.github.io/Diagrams/algorithms.html?algorithm=binary-search) · [BST lookup](https://untxen.github.io/Diagrams/algorithms.html?algorithm=bst-search) | Follow the window or branch that survives each comparison. |
+| [Red-black insertion](https://untxen.github.io/Diagrams/algorithms.html?algorithm=red-black-insert) | Try **Right-left bend** to see two rotations place 20 between 10 and 30. |
+| [Quicksort and merge sort](https://untxen.github.io/Diagrams/algorithms.html?algorithm=quick-sort&compare=merge-sort) | Use **Change input** to run both sorts on the same numbers. Compare key tests and writes to the main array. |
+| [Drawing a line](https://untxen.github.io/Diagrams/algorithms.html?algorithm=bresenham-line&compare=wu-line) | Compare a discrete pixel decision with an antialiased edge. |
+| [From angles to a moving hand](https://untxen.github.io/Diagrams/algorithms.html?path=arm) · [Choosing an inverse solver](https://untxen.github.io/Diagrams/algorithms.html?path=ik) | Set joint angles, drag a target and inspect the gap left by each solution. Try [CCD and FABRIK](https://untxen.github.io/Diagrams/algorithms.html?algorithm=ccd&compare=fabrik) or the [3D arm](https://untxen.github.io/Diagrams/algorithms.html?algorithm=inverse-kinematics-3d). |
+| [Motion](https://untxen.github.io/Diagrams/algorithms.html?path=motion) | Explore acceleration, free flight, circular motion and wheel speeds on a mobile robot. |
+| [Grid navigation](https://untxen.github.io/Diagrams/algorithms.html?algorithm=a-star&compare=grid-bfs) | Compare the cells visited by A* and breadth-first search on the same map. |
+| [N-queens](https://untxen.github.io/Diagrams/algorithms.html?algorithm=n-queens) · [Knapsack](https://untxen.github.io/Diagrams/algorithms.html?algorithm=knapsack) · [K-means](https://untxen.github.io/Diagrams/algorithms.html?algorithm=k-means) | Inspect a backtrack, a table dependency or a cluster assignment. |
+
+**Space** toggles playback. Use the arrow keys to step, **Home** and **End** to jump, or drag the timeline. Select a pseudocode line to pause each time that step runs. **I** opens the input editor. **F** toggles focus mode. On narrow screens, scroll horizontally in focus mode to inspect an enlarged illustration.
+
+**Compare** offers compatible pairs using the same inputs. Each tick advances one explanation per run until the shorter trace finishes. Compare operation counters and outcomes. Step counts depend on the granularity of each explanation and do not measure CPU time. Examples use bounded inputs and simplified teaching models. For instance, the 3D arm solves position with a yaw joint and two pitch joints. Long word searches summarize intermediate branches and retain the result.
+
+**Share** prepares a link with the run and step, including custom values in the URL fragment. Anyone receiving the link can read them. **Export** downloads a self-contained HTML replay, SVG, PNG or a JSON trace with inputs, pseudocode and frames. Custom inputs run in the browser. The player remembers recent, starred and viewed lessons and playback speed locally. Use `?practice` for temporary state.
+
+## Try the diagram editor
 
 1. Open [video storage](https://untxen.github.io/Diagrams/?template=youtube-storage&view=explore). Choose **Save and queue a video** and **Play this path**. **Follow** zooms to each message. **Notes** pauses on the receiving module. The player can make an animated SVG or a Mermaid sequence from this flow.
 2. In **Copilot**, choose **Local · arrows**. Type `Explain Source bucket`, `Impact of Upload API`, or `Play from Upload client to Transcoder`. The last command finds a shortest directed path. A guided path may include other steps to illustrate a particular scenario. Type `help` for more local commands.
@@ -234,4 +257,4 @@ node --test test/*.test.mjs
 node dev.mjs
 ```
 
-Open [the local editor](http://127.0.0.1:8080/) and [the browser verification page](http://127.0.0.1:8080/verify.html). Use `?practice` to try the editor with temporary in-memory storage. To test pairing against that origin, run `node mcp.mjs --dev --web --copilot` in a separate terminal. GitHub Pages serves `main` from `/docs` directly. When releasing a new version, update the version query in the HTML and browser module imports together so cached assets stay compatible.
+Open [the local editor](http://127.0.0.1:8080/) and [the diagram checks](http://127.0.0.1:8080/verify.html) or [the algorithm checks](http://127.0.0.1:8080/verify-algorithms.html). Use `?practice` to try the editor with temporary in-memory storage. To test pairing against that origin, run `node mcp.mjs --dev --web --copilot` in a separate terminal. GitHub Pages serves `main` from `/docs` directly. When releasing a new version, update the version query in the HTML and browser module imports together so cached assets stay compatible.

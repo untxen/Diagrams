@@ -9,7 +9,8 @@ createServer(async(req,res)=>{
     const path=req.url.split('?')[0].replace(/^\/$/,'/index.html')
     if(req.headers.host!=='127.0.0.1:8080'||!['GET','HEAD'].includes(req.method)||
       !/^\/(?:src\/)?[a-z][a-z0-9.-]+$/.test(path)||!Object.hasOwn(mime,extname(path)))throw Error()
-    const source=path==='/verify.html'?'./test/browser.html':'./docs'+path
+    const source=path==='/verify.html'?'./test/browser.html':
+      path==='/verify-algorithms.html'?'./test/algorithm-browser.html':'./docs'+path
     const file=await readFile(new URL(source,import.meta.url))
     res.writeHead(200,{'Content-Type':mime[extname(path)]+'; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'})
     res.end(file)
