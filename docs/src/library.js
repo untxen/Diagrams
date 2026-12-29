@@ -1,5 +1,5 @@
-import {templates,lookup,createTemplate,searchTemplates} from './templates.js'
-import {icon,esc,geometry,bounds,ink,silhouette} from './draw.js'
+import {templates,lookup,createTemplate,searchTemplates} from './templates.js?v=0.3.0'
+import {icon,esc,geometry,bounds,ink,silhouette} from './draw.js?v=0.3.0'
 
 const colors={Streaming:'#ad4336',Social:'#2363a7',Desktop:'#12667b',Web:'#5742b7',Cloud:'#006aa1',C4:'#5e48cd',AI:'#94529c',Engineering:'#126e63',Industrial:'#a35918',Basics:'#46567a'}
 colors['Design patterns']='#7643ae'

@@ -1,6 +1,6 @@
-import {types,links} from './model.js'
-import {lookup} from './templates.js'
-import {esc,icon,ink} from './draw.js'
+import {types,links} from './model.js?v=0.3.0'
+import {lookup} from './templates.js?v=0.3.0'
+import {esc,icon,ink} from './draw.js?v=0.3.0'
 
 // A trail is a walk through the live document. We never infer missing links from a template.
 const trails={

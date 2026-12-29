@@ -1,4 +1,4 @@
-import {W,H,types} from './model.js'
+import {W,H,types} from './model.js?v=0.3.0'
 export const esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'","&apos;")
 const paths={
   pointer:'M4 3l16 9-7 1-3 7z',hand:'M7 12V5a1.5 1.5 0 0 1 3 0v5-7a1.5 1.5 0 0 1 3 0v7-6a1.5 1.5 0 0 1 3 0v7-4a1.5 1.5 0 0 1 3 0v9q0 6-7 6-4 0-7-6l-2-4q0-3 4 0',

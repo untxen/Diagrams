@@ -1,14 +1,14 @@
 // Original editable reference models. Sources explain patterns, not entire production estates.
-import {empty,example,node,edge,validate,check,layout} from './model.js'
-import {addStyles} from './styles.js'
-import {addApplications} from './applications.js'
-import {addPlatforms,series,addReferenceNotes} from './platforms.js'
-import {addAdvertising} from './advertising.js'
-import {addPopular} from './popular.js'
-import {addInference} from './inference.js'
-import {addCloudData} from './cloud-data.js'
-import {addCloudServices} from './cloud-services.js'
-import {addFormats} from './formats.js'
+import {empty,example,node,edge,validate,check,layout} from './model.js?v=0.3.0'
+import {addStyles} from './styles.js?v=0.3.0'
+import {addApplications} from './applications.js?v=0.3.0'
+import {addPlatforms,series,addReferenceNotes} from './platforms.js?v=0.3.0'
+import {addAdvertising} from './advertising.js?v=0.3.0'
+import {addPopular} from './popular.js?v=0.3.0'
+import {addInference} from './inference.js?v=0.3.0'
+import {addCloudData} from './cloud-data.js?v=0.3.0'
+import {addCloudServices} from './cloud-services.js?v=0.3.0'
+import {addFormats} from './formats.js?v=0.3.0'
 
 const sources={
   elastic:['Elastic · Clusters, nodes and shards','https://www.elastic.co/docs/deploy-manage/distributed-architecture/clusters-nodes-shards'],

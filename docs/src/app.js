@@ -1,10 +1,10 @@
-import {empty,types,kinds,links,node,edge,free,chain,extend,propose,changes,example,validate,check,uid,W,H} from './model.js'
-import {icon,esc,vector,scene,bounds,geometry} from './draw.js'
-import {bridge} from './bridge.js'
-import {libraryUI} from './library.js'
-import {createExplorer} from './explore.js'
-import {addReferenceNotes} from './platforms.js'
-import {lookup,createTemplate,searchTemplates,orient,arrange} from './templates.js'
+import {empty,types,kinds,links,node,edge,free,chain,extend,propose,changes,example,validate,check,uid,W,H} from './model.js?v=0.3.0'
+import {icon,esc,vector,scene,bounds,geometry} from './draw.js?v=0.3.0'
+import {bridge} from './bridge.js?v=0.3.0'
+import {libraryUI} from './library.js?v=0.3.0'
+import {createExplorer} from './explore.js?v=0.3.0'
+import {addReferenceNotes} from './platforms.js?v=0.3.0'
+import {lookup,createTemplate,searchTemplates,orient,arrange} from './templates.js?v=0.3.0'
 const $=id=>document.getElementById(id)
 const qa=s=>[...document.querySelectorAll(s)]
 const one=s=>document.querySelector(s)
