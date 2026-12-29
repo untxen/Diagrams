@@ -7,7 +7,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
   <title>Algorithms · Diagrams</title>
   <link rel="icon" href="icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="algorithms.css?v=0.5.0">
+  <link rel="stylesheet" href="algorithms.css?v=0.6.0">
 </head>
 <body>
 <header>
@@ -15,6 +15,7 @@
   <span class="divider"></span>
   <button id="browse" class="tinted" title="Browse all algorithms (/)"><i data-icon="system"></i>Algorithms<span id="total"></span><i data-icon="down"></i></button>
   <span class="fill"></span>
+  <button id="remember" title="Save this step to Second Brain" aria-label="Save to Second Brain"><i data-icon="brain"></i><span>Second Brain</span></button>
   <button id="paths" title="Learning paths" aria-label="Learning paths"><i data-icon="map"></i><span>Learning paths</span></button>
   <button id="shortcuts" aria-label="Keyboard shortcuts" title="Keyboard shortcuts (?)"><i data-icon="keys"></i></button>
   <button id="share" aria-label="Share this step" title="Share this step"><i data-icon="link"></i><span>Share</span></button>
@@ -118,6 +119,6 @@
 <dialog id="dialog" aria-labelledby="modalHeading"><div class="row modalhead"><h2 id="modalHeading"></h2><span class="fill"></span><button id="dismiss" aria-label="Close" title="Close"><i data-icon="close"></i></button></div><div id="modal"></div></dialog>
 <div id="toast" role="status" hidden></div>
 <noscript>Enable JavaScript to run the visual lessons. All calculations run in your browser.</noscript>
-<script type="module" src="src/algorithms.js?v=0.5.0"></script>
+<script type="module" src="src/algorithms.js?v=0.6.0"></script>
 </body>
 </html>

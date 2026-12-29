@@ -313,3 +313,9 @@ dialog.gallery[open]{display:flex;flex-direction:column}
   body.focus .legend:after{content:"Scroll across to inspect the enlarged diagram";width:100%;color:#604be3}
   body.focus .artViewport>svg.draggable{touch-action:pan-x}
 }
+
+#remember{color:#087564;background:#e6f5f0}
+#remember:hover{background:#d6efe7}
+@media(max-width:1030px){#remember span{display:none}}
+@media(max-width:490px){header #total{display:none}header button{padding-inline:6px}}
+@media(max-width:380px){header #paths{display:none}header #browse{font-size:12px;gap:4px}header #browse i:first-child{display:none}}
