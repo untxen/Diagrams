@@ -1,6 +1,6 @@
 // Each helper is an insertion into the original source. Leave existing
 // comments, indentation, front matter and hand-authored statements alone.
-import {check} from './model.js?v=0.4.0'
+import {check} from './model.js?v=0.5.0'
 
 const text=(name,label,value='',extras={})=>({name,label,type:'text',value,...extras})
 const number=(name,label,value,min=0,max=1e9,step='any')=>text(name,label,String(value),{type:'number',min,max,step})

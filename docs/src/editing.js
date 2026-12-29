@@ -1,6 +1,6 @@
-import {check,empty,node,edge,uid,validate,keepConnectedWalks,separate} from './model.js?v=0.4.0'
-import {pathsFor} from './explore.js?v=0.4.0'
-import {geometry,bounds} from './draw.js?v=0.4.0'
+import {check,empty,node,edge,uid,validate,keepConnectedWalks,separate} from './model.js?v=0.5.0'
+import {pathsFor} from './explore.js?v=0.5.0'
+import {geometry,bounds} from './draw.js?v=0.5.0'
 
 // Keep the incoming edge ID and its protocol. Paths can refer to each edge
 // more than once, for example when retrying a request after a queue timeout.

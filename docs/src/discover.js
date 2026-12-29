@@ -1,7 +1,7 @@
-import {icon,esc} from './draw.js?v=0.4.0'
-import {templates} from './templates.js?v=0.4.0'
-import {charts} from './charts.js?v=0.4.0'
-import {importFormats} from './source-import.js?v=0.4.0'
+import {icon,esc} from './draw.js?v=0.5.0'
+import {templates} from './templates.js?v=0.5.0'
+import {charts} from './charts.js?v=0.5.0'
+import {importFormats} from './source-import.js?v=0.5.0'
 
 // Compact illustration of the storage level. Keep text readable even when the
 // full graph would be too dense to use as a thumbnail.
@@ -24,8 +24,9 @@ function upload(){
     </g>`).join('')}</svg>`
 }
 
-export function discover({show,dialog,content,importer,charts:studio},{gallery,lab,walk,explore,report}){
+export function discover({show,dialog,content,importer,charts:studio},{gallery,lab,walk,explore,report,algorithms}){
   const cards=[
+    ['broker','Play an algorithm','Step through searches, sorting, tree rotations and line drawing.',algorithms],
     ['search','Try vector search','Move a query and see which neighbors IVF misses.',()=>lab('vectors')],
     ['device','Build a 42U rack','Place servers, check space and map their links.',()=>lab('rack')],
     ['hexagon','Edit a hexagonal design','Move ports and adapters around the domain.',()=>explore('hexagonal')],

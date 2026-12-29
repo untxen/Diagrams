@@ -1,7 +1,7 @@
 // Deterministic queries over the current graph. No provider, network or edits.
-import {isModule,shortestPath,impact,analyze} from './analysis.js?v=0.4.0'
-import {types,links} from './model.js?v=0.4.0'
-import {pathsFor} from './explore.js?v=0.4.0'
+import {isModule,shortestPath,impact,analyze} from './analysis.js?v=0.5.0'
+import {types,links} from './model.js?v=0.5.0'
+import {pathsFor} from './explore.js?v=0.5.0'
 
 const key=s=>s.trim().replace(/\s+/g,' ').toLowerCase()
 const list=names=>names.slice(0,8).join(', ')+(names.length>8?' and '+(names.length-8)+' more':'')

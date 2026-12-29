@@ -1,7 +1,7 @@
 // Static Structurizr DSL interchange. Each document is one editable projection.
 // Layout, view filters, theme, implementation notes and playback stay local.
-import {validate,check,types,links,kinds} from './model.js?v=0.4.0'
-import {Graph,expect} from './interop-core.js?v=0.4.0'
+import {validate,check,types,links,kinds} from './model.js?v=0.5.0'
+import {Graph,expect} from './interop-core.js?v=0.5.0'
 
 export const dslExample=`workspace "Order processing" {
     model {

@@ -1,5 +1,5 @@
-import {color,layout,measure} from './delivery-layout.js?v=0.4.0'
-import {diagram,numbers,rgb} from './delivery-svg.js?v=0.4.0'
+import {color,layout,measure} from './delivery-layout.js?v=0.5.0'
+import {diagram,numbers,rgb} from './delivery-svg.js?v=0.5.0'
 
 // Keep PDF syntax ASCII, so object offsets count bytes even with Unicode labels.
 function unicode(s){

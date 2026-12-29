@@ -1,6 +1,6 @@
-import {elbow} from './routing.js?v=0.4.0'
-export {height} from './model.js?v=0.4.0'
-import {W,types,height,wrap,details} from './model.js?v=0.4.0'
+import {elbow} from './routing.js?v=0.5.0'
+export {height} from './model.js?v=0.5.0'
+import {W,types,height,wrap,details} from './model.js?v=0.5.0'
 export const esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'","&apos;")
 const paths={
   compass:'M12 2a10 10 0 1 1-10 10A10 10 0 0 1 12 2zm4.8 5.2-3 6.6-6.6 3 3-6.6z',

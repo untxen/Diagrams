@@ -1,5 +1,5 @@
-import {empty,node,edge,types,kinds,links,check} from './model.js?v=0.4.0'
-import {layoutSource} from './interop-layout.js?v=0.4.0'
+import {empty,node,edge,types,kinds,links,check} from './model.js?v=0.5.0'
+import {layoutSource} from './interop-layout.js?v=0.5.0'
 
 export function expect(ok,line,message){
   if(!ok)throw Error((line?'Line '+line+' — ':'')+message)

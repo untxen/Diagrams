@@ -1,6 +1,6 @@
-import {analyze,impact,isModule,shortestPath} from './analysis.js?v=0.4.0'
-import {icon,esc,ink} from './draw.js?v=0.4.0'
-import {links,types} from './model.js?v=0.4.0'
+import {analyze,impact,isModule,shortestPath} from './analysis.js?v=0.5.0'
+import {icon,esc,ink} from './draw.js?v=0.5.0'
+import {links,types} from './model.js?v=0.5.0'
 
 const count=(n,unit)=>n+' '+unit+(n===1?'':'s')
 const caption=e=>[e.label.trim()||links[e.type],e.label.trim().toLowerCase()===e.protocol.trim().toLowerCase()?'':e.protocol.trim()].filter(Boolean).join(' · ')

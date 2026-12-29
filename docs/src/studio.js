@@ -1,12 +1,12 @@
-import {example,check,kinds} from './model.js?v=0.4.0'
-import {icon,esc,vector} from './draw.js?v=0.4.0'
-import {sourceFormats,parseSource,emitSource} from './interop.js?v=0.4.0'
-import {importFormats,parseImport} from './source-import.js?v=0.4.0'
-import {chartFor} from './mermaid-studio.js?v=0.4.0'
-import {asSVG,readSVG,parseArrows,parseData,saveBlob,makePNG,maxBytes,encodeBundle,editSpecification} from './transfer.js?v=0.4.0'
-import {fragment} from './editing.js?v=0.4.0'
-import {emitDrawio,parseDrawio} from './drawio.js?v=0.4.0'
-import {publish} from './delivery.js?v=0.4.0'
+import {example,check,kinds} from './model.js?v=0.5.0'
+import {icon,esc,vector} from './draw.js?v=0.5.0'
+import {sourceFormats,parseSource,emitSource} from './interop.js?v=0.5.0'
+import {importFormats,parseImport} from './source-import.js?v=0.5.0'
+import {chartFor} from './mermaid-studio.js?v=0.5.0'
+import {asSVG,readSVG,parseArrows,parseData,saveBlob,makePNG,maxBytes,encodeBundle,editSpecification} from './transfer.js?v=0.5.0'
+import {fragment} from './editing.js?v=0.5.0'
+import {emitDrawio,parseDrawio} from './drawio.js?v=0.5.0'
+import {publish} from './delivery.js?v=0.5.0'
 
 const json={id:'json',label:'Diagrams JSON',extension:'json',help:'Open a diagram or a set of levels as a copy. Agent proposals go through review before they change the current diagram.',example:JSON.stringify(example('architecture'),null,2)}
 const imports=[...sourceFormats.filter(f=>f.canImport),...importFormats,json,

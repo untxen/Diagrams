@@ -1,11 +1,11 @@
 // The CLI and MCP share the same in-memory operations. Inputs are supplied by
 // the caller. Nothing here opens user files, loads URLs or reads a session.
-import {check,validate} from './model.js?v=0.4.0'
-import {analyze,impact,shortestPath} from './analysis.js?v=0.4.0'
-import {sourceFormats,parseSource,emitSource} from './interop.js?v=0.4.0'
-import {importFormats,parseImport} from './source-import.js?v=0.4.0'
-import {parseDrawio,emitDrawio} from './drawio.js?v=0.4.0'
-import {routesFor,sequenceSource} from './playback.js?v=0.4.0'
+import {check,validate} from './model.js?v=0.5.0'
+import {analyze,impact,shortestPath} from './analysis.js?v=0.5.0'
+import {sourceFormats,parseSource,emitSource} from './interop.js?v=0.5.0'
+import {importFormats,parseImport} from './source-import.js?v=0.5.0'
+import {parseDrawio,emitDrawio} from './drawio.js?v=0.5.0'
+import {routesFor,sequenceSource} from './playback.js?v=0.5.0'
 
 const formats=[...sourceFormats,...importFormats]
 export const inputFormats=formats.filter(f=>f.canImport).map(f=>f.id).concat('drawio')

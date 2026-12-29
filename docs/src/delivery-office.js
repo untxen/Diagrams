@@ -1,6 +1,6 @@
-import {esc} from './draw.js?v=0.4.0'
-import {zip} from './delivery-zip.js?v=0.4.0'
-import {color,fit,layout} from './delivery-layout.js?v=0.4.0'
+import {esc} from './draw.js?v=0.5.0'
+import {zip} from './delivery-zip.js?v=0.5.0'
+import {color,fit,layout} from './delivery-layout.js?v=0.5.0'
 
 // Open Packaging Conventions. Fixed internal part names never derive from a
 // document title, and relationships never point outside the package.

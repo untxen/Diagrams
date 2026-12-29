@@ -1,5 +1,5 @@
-import {Graph,decodeEntities,expect,nodeType} from './interop-core.js?v=0.4.0'
-import {readMermaid,writeMermaid} from './interop-mermaid.js?v=0.4.0'
+import {Graph,decodeEntities,expect,nodeType} from './interop-core.js?v=0.5.0'
+import {readMermaid,writeMermaid} from './interop-mermaid.js?v=0.5.0'
 
 const aliases=new Map(Object.entries({
   from:'source',to:'target',sourceid:'source',targetid:'target',fromid:'source',toid:'target',

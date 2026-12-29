@@ -1,4 +1,4 @@
-import {bounds,geometry,ink} from './draw.js?v=0.4.0'
+import {bounds,geometry,ink} from './draw.js?v=0.5.0'
 
 // The viewport is independent of the graph. Panning only moves one rectangle.
 export function navigatorMap(root,button,storage,center){

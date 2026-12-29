@@ -1,9 +1,9 @@
-import {icon,esc,vector} from './draw.js?v=0.4.0'
-import {changes,check,validate,themes,routes,shapes,example} from './model.js?v=0.4.0'
-import {copyDocument,saveBlob} from './transfer.js?v=0.4.0'
-import {lookup,createTemplate} from './templates.js?v=0.4.0'
-import {readDrafts} from './mermaid-studio.js?v=0.4.0'
-import {align,group,ungroup,selectedNodes,setPins} from './editing.js?v=0.4.0'
+import {icon,esc,vector} from './draw.js?v=0.5.0'
+import {changes,check,validate,themes,routes,shapes,example} from './model.js?v=0.5.0'
+import {copyDocument,saveBlob} from './transfer.js?v=0.5.0'
+import {lookup,createTemplate} from './templates.js?v=0.5.0'
+import {readDrafts} from './mermaid-studio.js?v=0.5.0'
+import {align,group,ungroup,selectedNodes,setPins} from './editing.js?v=0.5.0'
 
 const option=(id,label,art='file')=>`<button data-action="${id}" class="option">${icon(art)}${esc(label)}</button>`
 const select=(options,v)=>Object.entries(options).map(([k,s])=>`<option value="${k}" ${v===k?'selected':''}>${esc(s)}</option>`).join('')
@@ -38,7 +38,7 @@ export function workspace(api){
     if(!f)return
     try{
       check(f.size<=32*1024*1024,'Choose a Diagrams backup of up to 32 MiB.')
-      const {previewBackup}=await import('./backup.js?v=0.4.0')
+      const {previewBackup}=await import('./backup.js?v=0.5.0')
       const backup=previewBackup(await f.arrayBuffer())
       if(!warning.isConnected||!dialog.open)return
       if(!confirm('Add copies to this browser? Existing documents and rack plans stay in place.\n\n'+backup.summary))return
@@ -54,7 +54,7 @@ export function workspace(api){
     try{
       if(b.id==='restoreZip')return $('zipFile').click()
       if(b.id==='backup'){
-        const {makeBackup}=await import('./backup.js?v=0.4.0')
+        const {makeBackup}=await import('./backup.js?v=0.5.0')
         if(!warning.isConnected||!dialog.open)return
         const archive=makeBackup(api)
         if(confirm('Download a workspace ZIP with implementation notes and favorites?\n\n'+archive.summary))saveBlob(archive.blob,'Diagrams backup','zip')

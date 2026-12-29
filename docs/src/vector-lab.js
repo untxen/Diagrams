@@ -1,6 +1,6 @@
-import {check,empty,node,edge,layout} from './model.js?v=0.4.0'
-import {icon,esc} from './draw.js?v=0.4.0'
-import {saveBlob} from './transfer.js?v=0.4.0'
+import {check,empty,node,edge,layout} from './model.js?v=0.5.0'
+import {icon,esc} from './draw.js?v=0.5.0'
+import {saveBlob} from './transfer.js?v=0.5.0'
 
 // Same records, partitions and starting query as the vector-db and ivf templates.
 const points=[[0,0],[1,2],[3,3],[5,1],[6,5],[8,3]].map(([x,y],i)=>({id:'ABCDEF'[i],x,y,list:i<3?'left':'right'}))

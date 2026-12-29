@@ -1,5 +1,5 @@
-import {esc} from './draw.js?v=0.4.0'
-import {serial} from './delivery-layout.js?v=0.4.0'
+import {esc} from './draw.js?v=0.5.0'
+import {serial} from './delivery-layout.js?v=0.5.0'
 
 // Local links and native controls keep the exported file usable without
 // JavaScript, a server, fonts from a CDN, or any of the editor's runtime.

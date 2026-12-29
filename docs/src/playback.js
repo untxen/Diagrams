@@ -1,7 +1,7 @@
-import {icon,esc,vector,scene,geometry,bounds} from './draw.js?v=0.4.0'
-import {check,links} from './model.js?v=0.4.0'
-import {pathsFor} from './explore.js?v=0.4.0'
-import {saveBlob} from './transfer.js?v=0.4.0'
+import {icon,esc,vector,scene,geometry,bounds} from './draw.js?v=0.5.0'
+import {check,links} from './model.js?v=0.5.0'
+import {pathsFor} from './explore.js?v=0.5.0'
+import {saveBlob} from './transfer.js?v=0.5.0'
 
 const colors={flow:'#8c55db',uses:'#3161df',data:'#127b95',command:'#cf643a',event:'#008967'}
 const message=e=>[e.label,e.protocol&&e.protocol.toLowerCase()!==e.label.toLowerCase()?e.protocol:''].filter(Boolean).join(' · ')||links[e.type]

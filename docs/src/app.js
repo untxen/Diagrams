@@ -1,23 +1,23 @@
-import {localQuestion} from './local.js?v=0.4.0'
-import {discover} from './discover.js?v=0.4.0'
-import {gestures} from './gestures.js?v=0.4.0'
-import {navigatorMap} from './navigator.js?v=0.4.0'
-import {createReview} from './review.js?v=0.4.0'
-import {playDiagram} from './playback.js?v=0.4.0'
-import {charts as chartStarters} from './charts.js?v=0.4.0'
-import {chartStudio,chartFor} from './mermaid-studio.js?v=0.4.0'
-import {workspace,versions,styles,alignment} from './workspace.js?v=0.4.0'
-import {importStudio,exportStudio} from './studio.js?v=0.4.0'
-import {viewsFor,saveBlob} from './transfer.js?v=0.4.0'
-import {fragment,paste,selectedBounds,insertOnEdge} from './editing.js?v=0.4.0'
-import {keepConnectedWalks,empty,types,kinds,links,shapes,node,edge,free,chain,extend,propose,changes,example,validate,check,uid,W,H} from './model.js?v=0.4.0'
-import {icon,esc,scene,geometry} from './draw.js?v=0.4.0'
-import {bridge} from './bridge.js?v=0.4.0'
-import {libraryUI} from './library.js?v=0.4.0'
-import {walkDesigner} from './walks.js?v=0.4.0'
-import {createExplorer,pathsFor} from './explore.js?v=0.4.0'
-import {addReferenceNotes} from './platforms.js?v=0.4.0'
-import {lookup,createTemplate,searchTemplates,orient,arrange} from './templates.js?v=0.4.0'
+import {localQuestion} from './local.js?v=0.5.0'
+import {discover} from './discover.js?v=0.5.0'
+import {gestures} from './gestures.js?v=0.5.0'
+import {navigatorMap} from './navigator.js?v=0.5.0'
+import {createReview} from './review.js?v=0.5.0'
+import {playDiagram} from './playback.js?v=0.5.0'
+import {charts as chartStarters} from './charts.js?v=0.5.0'
+import {chartStudio,chartFor} from './mermaid-studio.js?v=0.5.0'
+import {workspace,versions,styles,alignment} from './workspace.js?v=0.5.0'
+import {importStudio,exportStudio} from './studio.js?v=0.5.0'
+import {viewsFor,saveBlob} from './transfer.js?v=0.5.0'
+import {fragment,paste,selectedBounds,insertOnEdge} from './editing.js?v=0.5.0'
+import {keepConnectedWalks,empty,types,kinds,links,shapes,node,edge,free,chain,extend,propose,changes,example,validate,check,uid,W,H} from './model.js?v=0.5.0'
+import {icon,esc,scene,geometry} from './draw.js?v=0.5.0'
+import {bridge} from './bridge.js?v=0.5.0'
+import {libraryUI} from './library.js?v=0.5.0'
+import {walkDesigner} from './walks.js?v=0.5.0'
+import {createExplorer,pathsFor} from './explore.js?v=0.5.0'
+import {addReferenceNotes} from './platforms.js?v=0.5.0'
+import {lookup,createTemplate,searchTemplates,orient,arrange} from './templates.js?v=0.5.0'
 const $=id=>document.getElementById(id)
 const qa=s=>[...document.querySelectorAll(s)]
 const one=s=>document.querySelector(s)
@@ -190,7 +190,7 @@ async function lab(id){
       openImported(d)
       panel(!small(),'explore')
     }}
-    const module=id==='rack'?await import('./rack-lab.js?v=0.4.0'):await import('./vector-lab.js?v=0.4.0')
+    const module=id==='rack'?await import('./rack-lab.js?v=0.5.0'):await import('./vector-lab.js?v=0.5.0')
     if(current!==source||review||dialog.open)return
     if(id==='rack')module.rackLab(api,source.templateId)
     else module.vectorLab(api)
@@ -225,13 +225,30 @@ document.addEventListener('drop',guard(e=>{
   e.preventDefault()
   if(!review&&!dialog.open)importer('mermaid','',e.dataTransfer.files)
 }))
+// Keep the canvas, selection, undo stack and temporary practice document intact.
+function algorithms(){
+  const shell=$('algorithmLab')
+  if(!shell){toast('Reload Diagrams to open Algorithms.');return}
+  if(shell.open||review)return
+  const frame=document.createElement('iframe')
+  frame.title='Visual algorithms'
+  frame.src='algorithms.html'+(practice?'?practice':'')
+  shell.replaceChildren(frame)
+  shell.onclose=()=>shell.replaceChildren()
+  shell.showModal()
+  frame.focus()
+}
+window.addEventListener('message',e=>{
+  if(e.origin===location.origin&&e.data==='diagrams:close-algorithms'&&e.source===$('algorithmLab')?.firstElementChild?.contentWindow)$('algorithmLab').close()
+})
+if($('algorithms'))on('algorithms',algorithms)
 function tour(){
   const example=id=>{
     if(!mayLeave())return false
     return openDocument(createTemplate(id),null,true)!==false
   }
   discover(studioAPI(),{
-    gallery,lab,
+    gallery,lab,algorithms,
     explore:id=>{if(example(id))panel(true,'explore')},
     walk:(id,i=0)=>{
       if(!example(id))return
@@ -245,6 +262,7 @@ function tour(){
 function quick(term=''){
   const actions=[
     ['Discover diagrams, labs and tutorials','','compass',tour],
+    ['Algorithms · learn step by step','','broker',algorithms,'binary search red black tree sorting graph play graphics Bresenham'],
     ['Browse templates','/','system',gallery.browse],
     ['Find documents and Mermaid drafts','','open',documents],
     ['New diagram','','plus',()=>$('new').click()],
@@ -401,7 +419,7 @@ function render(){
   inspector.update(d,selection,locked)
   $('welcome').hidden=!!m.nodes.length||locked
   $('undo').disabled=!previous.length||locked;$('redo').disabled=!following.length||locked
-  for(const el of qa('#toptools button,#palette button,#files,#doc,#new,#quick,#discover,#play,#import,#export,#submit,#share'))el.disabled=locked
+  for(const el of qa('#toptools button,#palette button,#files,#doc,#new,#quick,#algorithms,#discover,#play,#import,#export,#submit,#share'))el.disabled=locked
   $('selection').hidden=!selection.length||locked
   const first=picked(selection[0])
   $('scope').textContent=first&&!locked?'Selection · '+selection.map(id=>picked(id)?.label||'Connection').join(', '):''
@@ -621,7 +639,7 @@ stage.onpointercancel=()=>drop(true)
 
 document.addEventListener('keydown',guard(e=>{
   if(e.key==='Escape'&&drag){drop(true);return}
-  if(dialog.open||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||drag)return
+  if(dialog.open||$('algorithmLab')?.open||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||drag)return
   const k=e.key.toLowerCase(),ctrl=e.ctrlKey||e.metaKey
   if(k==='escape'){
     hidePeek()
@@ -960,6 +978,7 @@ if(window.top!==window.self){
   const starter=chartStarters.find(c=>c.id===params.get('chart'))
   if(starter)charts({chart:starter.id})
   else if(tab==='discover')tour()
+  else if(tab==='algorithms')algorithms()
   else if(params.has('library'))gallery.collection(params.get('library'))
   else if(['vectors','rack'].includes(tab))lab(tab)
   else if(tab==='play'&&current.model.edges.length){

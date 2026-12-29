@@ -1,6 +1,6 @@
-import {check,empty,node,edge,layout,uid,validate} from './model.js?v=0.4.0'
-import {icon,esc} from './draw.js?v=0.4.0'
-import {saveBlob} from './transfer.js?v=0.4.0'
+import {check,empty,node,edge,layout,uid,validate} from './model.js?v=0.5.0'
+import {icon,esc} from './draw.js?v=0.5.0'
+import {saveBlob} from './transfer.js?v=0.5.0'
 
 const units=42
 const plans={R12:'R12 · Dual network',R28:'R28 · Inference',custom:'Custom · Empty start'}

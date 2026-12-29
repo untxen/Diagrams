@@ -1,9 +1,9 @@
-import {icon,esc} from './draw.js?v=0.4.0'
-import {uid,check} from './model.js?v=0.4.0'
-import {createChartFields} from './chart-fields.js?v=0.4.0'
-import {charts} from './charts.js?v=0.4.0'
-import {publishChart} from './delivery.js?v=0.4.0'
-import {makePNG,saveBlob} from './transfer.js?v=0.4.0'
+import {icon,esc} from './draw.js?v=0.5.0'
+import {uid,check} from './model.js?v=0.5.0'
+import {createChartFields} from './chart-fields.js?v=0.5.0'
+import {charts} from './charts.js?v=0.5.0'
+import {publishChart} from './delivery.js?v=0.5.0'
+import {makePNG,saveBlob} from './transfer.js?v=0.5.0'
 
 // Do not insert third-party SVG into the application DOM. Normalize the size for
 // portable rasterization and strip active content from files saved by the user.
@@ -281,7 +281,7 @@ export function chartStudio({dialog,content,show,storage,importer,toast},options
   }
   window.addEventListener('message',receive)
   restore()
-  frame.src='mermaid-frame.html?v=0.4.0'
+  frame.src='mermaid-frame.html?v=0.5.0'
   timeout=setTimeout(()=>{if(!ready&&frame.isConnected)warn('Check that jsDelivr is reachable. You can still edit and save Mermaid source.')},16000)
 }
 export function chartFor(raw){

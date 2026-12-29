@@ -1,5 +1,5 @@
-import {icon,esc} from './draw.js?v=0.4.0'
-import {types,links} from './model.js?v=0.4.0'
+import {icon,esc} from './draw.js?v=0.5.0'
+import {types,links} from './model.js?v=0.5.0'
 
 // The first finger keeps the editor's normal drag semantics. A second touch
 // cancels the tentative move and anchors zoom at the centre of both fingers.
