@@ -14,6 +14,57 @@ Diagrams is an editable canvas for software, AI and industrial architectures. It
 
 Use the two buttons next to **Arrange** to switch between **Left to right** and **Top to bottom** in one click. The editor fits the result to the canvas. Pinned nodes keep their positions. Undo restores the previous layout. The same shapes appear in the editor, SVG and PNG exports.
 
+## Explore a design
+
+The library has 163 editable diagrams, 44 sets of linked levels and 190 guided paths. Open **Templates** to search. Select **Cloud** to filter by provider and workload. The info button on a card opens its references. The individual examples combine documented concepts with original implementation choices.
+
+- **Levels** move between related views. For example, start at [the YouTube overview](https://untxen.github.io/Diagrams/?template=youtube-overview), then open [L2 services](https://untxen.github.io/Diagrams/?template=youtube), [L3 upload and storage](https://untxen.github.io/Diagrams/?template=youtube-storage) or [L4 data contracts](https://untxen.github.io/Diagrams/?template=youtube-records). Each set of copies keeps its own edits on this browser. Each level is an independent document. Edits to one level do not propagate to another. A direct template link creates a fresh starting point.
+- **Explore** shows a list of modules and guided paths. Select a path to highlight the participating nodes and connections. Select a step to inspect its inputs and outputs. A path disappears if you remove a required connection.
+- **Implementation notes** explain the selected module without enlarging the node. Click the small info icon or choose **Explore** on a selected node. **Edit notes** opens the same form as double-clicking a node. Add up to 4,000 characters, including line breaks. Notes are saved in editable JSON and included in data you explicitly share with Copilot or MCP. SVG and PNG exports omit notes.
+- **Object storage** uses a storage volume marked with three cubes. Database records use a cylinder. In the upload example, the source bucket holds video bytes while the SQL catalog stores ownership, visibility and a reference to the object. Related examples open separately.
+
+### Examples to try
+
+| Question | Editable views |
+| --- | --- |
+| What happens after a user picks an audience? | [Overview](https://untxen.github.io/Diagrams/?template=advertising) · [Campaign and creative](https://untxen.github.io/Diagrams/?template=ad-campaign) · [Matching and auction](https://untxen.github.io/Diagrams/?template=ad-serving) · [Reporting](https://untxen.github.io/Diagrams/?template=ad-reporting) |
+| How does a chat assistant serve many people? | [ChatGPT and Claude example](https://untxen.github.io/Diagrams/?template=chatgpt) · [Serving fleet](https://untxen.github.io/Diagrams/?template=llm-serving) · [Prefill and decoding](https://untxen.github.io/Diagrams/?template=llm-step) |
+| What do I need to run an LLM locally? | [Hardware and software](https://untxen.github.io/Diagrams/?template=local-ai) · [Worked memory estimate](https://untxen.github.io/Diagrams/?template=local-memory) |
+| What happens when new mail arrives? | [Gmail mailbox](https://untxen.github.io/Diagrams/?template=gmail) · [Client recovery](https://untxen.github.io/Diagrams/?template=gmail-sync) |
+| How does a map show a changing ETA? | [Google Maps](https://untxen.github.io/Diagrams/?template=google-maps) · [Prediction model](https://untxen.github.io/Diagrams/?template=maps-eta) |
+| How does a message reach several devices? | [WhatsApp](https://untxen.github.io/Diagrams/?template=whatsapp) · [Slack](https://untxen.github.io/Diagrams/?template=slack) |
+| How do sync and dispatch work? | [Dropbox](https://untxen.github.io/Diagrams/?template=dropbox) · [Uber](https://untxen.github.io/Diagrams/?template=uber) |
+| Which modules produce a frame? | [3D scene editor](https://untxen.github.io/Diagrams/?template=editor-3d) · [Game loop](https://untxen.github.io/Diagrams/?template=game) · [Multiplayer network](https://untxen.github.io/Diagrams/?template=multiplayer) |
+| What is inside a creative app? | [Video editor](https://untxen.github.io/Diagrams/?template=video-editor) · [Shared whiteboard](https://untxen.github.io/Diagrams/?template=whiteboard) · [Code editor](https://untxen.github.io/Diagrams/?template=code-editor) |
+| Which components work together in a kernel? | [Plug-in host](https://untxen.github.io/Diagrams/?template=microkernel) · [Monolithic OS](https://untxen.github.io/Diagrams/?template=kernel) · [Microkernel OS](https://untxen.github.io/Diagrams/?template=microkernel-os) |
+| How do application styles differ? | [Hexagonal](https://untxen.github.io/Diagrams/?template=hexagonal) · [Layered](https://untxen.github.io/Diagrams/?template=layered) · [Modular monolith](https://untxen.github.io/Diagrams/?template=modular-monolith) · [Microservices](https://untxen.github.io/Diagrams/?template=microservices) · [Events](https://untxen.github.io/Diagrams/?template=event-driven) · [CQRS](https://untxen.github.io/Diagrams/?template=cqrs) · [Pipes and filters](https://untxen.github.io/Diagrams/?template=pipes-filters) |
+
+### Cloud services
+
+The Cloud collection includes 66 views. Select a provider and a workload to compare similar services. Each card includes links to the relevant technical documentation. Service internals are simplified to explain one operation at a time.
+
+| Collection | Open a worked example |
+| --- | --- |
+| Storage | [Amazon S3](https://untxen.github.io/Diagrams/?template=s3) · [Azure Blob Storage](https://untxen.github.io/Diagrams/?template=azure-blob) · [Google Cloud Storage](https://untxen.github.io/Diagrams/?template=gcs) |
+| Search | [Elasticsearch](https://untxen.github.io/Diagrams/?template=elasticsearch) · [Query and fetch](https://untxen.github.io/Diagrams/?template=elastic-search) · [Index refresh](https://untxen.github.io/Diagrams/?template=elastic-write) · [Azure AI Search](https://untxen.github.io/Diagrams/?template=azure-search) |
+| Messaging | [SQS](https://untxen.github.io/Diagrams/?template=sqs) · [SNS](https://untxen.github.io/Diagrams/?template=sns) · [Service Bus](https://untxen.github.io/Diagrams/?template=service-bus) · [Event Hubs](https://untxen.github.io/Diagrams/?template=event-hubs) · [Pub/Sub](https://untxen.github.io/Diagrams/?template=pubsub) · [Kafka](https://untxen.github.io/Diagrams/?template=kafka) |
+| Databases | [DynamoDB](https://untxen.github.io/Diagrams/?template=dynamodb) · [Aurora](https://untxen.github.io/Diagrams/?template=aurora) · [Cosmos DB](https://untxen.github.io/Diagrams/?template=cosmos-db) · [Spanner](https://untxen.github.io/Diagrams/?template=spanner) · [Bigtable](https://untxen.github.io/Diagrams/?template=bigtable) · [MongoDB](https://untxen.github.io/Diagrams/?template=mongodb) · [Redis](https://untxen.github.io/Diagrams/?template=redis) |
+| Compute | [Lambda](https://untxen.github.io/Diagrams/?template=lambda) · [Cloud Run](https://untxen.github.io/Diagrams/?template=cloud-run) · [Functions](https://untxen.github.io/Diagrams/?template=azure-functions) · [AKS](https://untxen.github.io/Diagrams/?template=aks-pods) · [Kubernetes](https://untxen.github.io/Diagrams/?template=kubernetes) |
+| Analytics | [Databricks](https://untxen.github.io/Diagrams/?template=databricks) · [Spark stages](https://untxen.github.io/Diagrams/?template=databricks-spark) · [Delta commits](https://untxen.github.io/Diagrams/?template=databricks-delta) · [BigQuery](https://untxen.github.io/Diagrams/?template=bigquery) · [Snowflake](https://untxen.github.io/Diagrams/?template=snowflake) · [ClickHouse](https://untxen.github.io/Diagrams/?template=clickhouse) |
+| Orchestration | [Azure Data Factory](https://untxen.github.io/Diagrams/?template=data-factory) · [Copy activity](https://untxen.github.io/Diagrams/?template=adf-copy) · [Incremental load](https://untxen.github.io/Diagrams/?template=adf-watermark) · [Step Functions](https://untxen.github.io/Diagrams/?template=step-functions) |
+| Delivery | [Front Door](https://untxen.github.io/Diagrams/?template=front-door) · [CloudFront](https://untxen.github.io/Diagrams/?template=cloudfront) |
+
+### File formats
+
+These diagrams explain file structures using small examples. They do not upload or convert your files.
+
+| Family | Editable diagrams |
+| --- | --- |
+| Office | [Word package](https://untxen.github.io/Diagrams/?template=docx) · [Paragraph and image](https://untxen.github.io/Diagrams/?template=docx-detail) · [Excel package](https://untxen.github.io/Diagrams/?template=xlsx) · [Cells and formulas](https://untxen.github.io/Diagrams/?template=xlsx-detail) · [PowerPoint package](https://untxen.github.io/Diagrams/?template=pptx) · [Slide inheritance](https://untxen.github.io/Diagrams/?template=pptx-detail) |
+| Documents and containers | [PDF](https://untxen.github.io/Diagrams/?template=pdf) · [ZIP](https://untxen.github.io/Diagrams/?template=zip) · [EPUB](https://untxen.github.io/Diagrams/?template=epub) |
+| Graphics and media | [PNG](https://untxen.github.io/Diagrams/?template=png) · [SVG](https://untxen.github.io/Diagrams/?template=svg) · [glTF and GLB](https://untxen.github.io/Diagrams/?template=glb) · [Fragmented MP4](https://untxen.github.io/Diagrams/?template=mp4) · [PCM WAV](https://untxen.github.io/Diagrams/?template=wav) |
+| Data | [CSV](https://untxen.github.io/Diagrams/?template=csv) · [JSON](https://untxen.github.io/Diagrams/?template=json) · [Parquet](https://untxen.github.io/Diagrams/?template=parquet) · [SQLite](https://untxen.github.io/Diagrams/?template=sqlite) |
+
 ## Architecture library
 
 These diagrams are original teaching examples. They combine public patterns with illustrative application choices. Company names identify the published material that inspired each design. They are not official diagrams or claims about a company's complete current infrastructure.
@@ -28,7 +79,7 @@ These diagrams are original teaching examples. They combine public patterns with
 | Engineering | [Agent harness](https://untxen.github.io/Diagrams/?template=harness), [Spec-driven development](https://untxen.github.io/Diagrams/?template=spec-kit) | [OpenAI](https://openai.com/index/harness-engineering/), [Anthropic](https://www.anthropic.com/research/effective-harnesses-for-long-running-agents), [Spec Kit](https://github.com/github/spec-kit#spec-driven-development) |
 | Industrial and quick starts | [Connected factory](https://untxen.github.io/Diagrams/?template=factory), [Plant telemetry](https://untxen.github.io/Diagrams/?template=plant), [Flowchart](https://untxen.github.io/Diagrams/?template=flow), [Web app](https://untxen.github.io/Diagrams/?template=web) | Original Diagrams examples |
 
-The four Atlas views describe one fictional ordering system. Switch between L1–L4 to reopen the last saved copy at each level. Each level is an independent diagram. Edits do not automatically propagate across levels.
+The four Atlas views describe one fictional ordering system. Switch between L1–L4 to reopen your copy at each level.
 
 ### Programming design patterns
 
@@ -90,4 +141,4 @@ node --test test/*.test.mjs
 node dev.mjs
 ```
 
-Open [the local editor](http://127.0.0.1:8080/). To test pairing against that origin, run `node mcp.mjs --dev --web --copilot` in a separate terminal. GitHub Pages serves `main` from `/docs` directly.
+Open [the local editor](http://127.0.0.1:8080/). To test pairing against that origin, run `node mcp.mjs --dev --web --copilot` in a separate terminal. GitHub Pages serves `main` from `/docs` directly. When releasing a new version, update the version query in the HTML and browser module imports together so cached assets stay compatible.

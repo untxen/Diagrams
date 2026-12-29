@@ -1,6 +1,6 @@
 {
   "name": "diagrams-web-mcp",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "description": "Browser diagram editor with an optional, local stdio MCP for Codex and Claude Code",
   "type": "module",
