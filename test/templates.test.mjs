@@ -1,8 +1,10 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {templates,createTemplate,searchTemplates,orient,arrange} from '../docs/src/templates.js'
-import {validate,extend,kinds,types} from '../docs/src/model.js'
+import {templates,createTemplate,searchTemplates,orient,arrange,lookup,templateInfo} from '../docs/src/templates.js'
+import {validate,extend,kinds,types,propose} from '../docs/src/model.js'
+import {pathsFor,relatedExamples} from '../docs/src/explore.js'
+import {patch} from './sample.mjs'
 import {geometry,scene,vector} from '../docs/src/draw.js'
 import {createBridge} from '../mcp.mjs'
 import {makePrompt} from '../provider.mjs'
@@ -73,6 +75,74 @@ test('connections do not repeat identical protocol and label text',()=>{
   const d=createTemplate('plant')
   d.model.edges[1].protocol='MQTT'
   assert.doesNotMatch(vector(d),/MQTT · MQTT/)
+})
+test('guided paths follow real edges and disappear if their route is removed',()=>{
+  for(const t of templates){
+    const d=createTemplate(t.id),paths=pathsFor(d)
+    assert.ok(paths.length,t.id)
+    for(const p of paths){
+      assert.equal(p.steps.length,p.edges.length+1)
+      assert.ok(p.edges.length)
+      for(const [i,e] of p.edges.entries()){
+        assert.equal(e.source,p.steps[i].id)
+        assert.equal(e.target,p.steps[i+1].id)
+      }
+    }
+    for(const n of d.model.nodes)assert.ok(relatedExamples(n,t.id).every(r=>r&&r.id!==t.id))
+  }
+  const game=createTemplate('game')
+  const path=pathsFor(game)[0]
+  game.model.edges=game.model.edges.filter(e=>e.id!==path.edges[0].id)
+  assert.ok(!pathsFor(game).some(p=>p.label===path.label))
+  assert.ok(pathsFor(game).some(p=>p.label==='Hear a landing'))
+})
+test('level navigation and public references resolve from every tier',()=>{
+  for(const t of templates){
+    const info=templateInfo(t.id)
+    for(const [title,url] of info.sources){
+      assert.ok(title)
+      assert.equal(new URL(url).protocol,'https:')
+    }
+    if(!info.levels)continue
+    assert.equal(info.levels[info.level-1].id,t.id)
+    for(const [i,l] of info.levels.entries()){
+      assert.equal(lookup(l.id).level,i+1)
+      assert.deepEqual(templateInfo(l.id).levels,info.levels)
+    }
+  }
+  for(const key of ['youtube','twitter','facebook','netflix','advertising'])assert.equal(lookup(key).levels.length,4)
+  for(const key of ['elasticsearch','databricks','data-factory','chatgpt','gmail','google-maps'])assert.equal(lookup(key).levels.length,3)
+})
+test('service filters, named applications and file formats are indexed',()=>{
+  for(const [term,id] of [['AWS storage','s3'],['Google Cloud analytics','bigquery'],['Azure messaging','service-bus'],
+    ['Delta Lake','databricks-delta'],['Snowflake','snowflake'],['Elasticsearch','elastic-search'],['Kubernetes','kubernetes'],
+    ['Gmail','gmail'],['Google Maps','google-maps'],['3d editor','editor-3d'],['hexagonal','hexagonal'],['microkernel','microkernel-os'],
+    ['Claude','chatgpt'],['local ai','local-ai'],['ad groups','ad-campaign'],['XLSX','xlsx-detail'],['DOCX','docx'],['GLB','glb']]){
+    assert.ok(searchTemplates(term).some(t=>t.id===id),term)
+  }
+  const cloud=searchTemplates('','Cloud')
+  assert.ok(cloud.length>=60)
+  assert.ok(cloud.every(t=>t.provider&&t.workload&&t.sources.length))
+})
+test('hidden canvas notes round-trip through JSON and proposals without appearing in exports',()=>{
+  const base=createTemplate('youtube')
+  const n=base.model.nodes.find(n=>n.id==='original')
+  assert.equal(n.type,'bucket')
+  assert.equal(base.model.nodes.find(n=>n.id==='db').type,'store')
+  assert.match(n.notes,/PostgreSQL/)
+  const apply=item=>propose(base,{...patch,title:base.model.title,kind:base.model.kind,putNodes:[item],putEdges:[]},[n.id]).next
+  const read=d=>d.model.nodes.find(o=>o.id===n.id).notes
+  const notes='Storage policy\n<script>never render this</script>'
+  const revised=apply({...n,notes})
+  assert.equal(read(validate(JSON.parse(JSON.stringify(revised)))),notes)
+  assert.doesNotMatch(vector(revised),/Storage policy|never render this/)
+  const {notes:prior,...unannotated}=n
+  assert.equal(read(apply({...unannotated,label:'New source'})),prior)
+  assert.equal(read(apply({...n,notes:null})),prior)
+  assert.equal(read(apply({...n,notes:''})),'')
+  assert.throws(()=>apply({...n,notes:'x'.repeat(4001)}))
+  assert.throws(()=>apply({...n,notes:42}))
+  assert.equal(read(base),prior)
 })
 function overlaps(d) {
   const b=geometry(d)
