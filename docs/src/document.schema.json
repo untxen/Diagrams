@@ -1,0 +1,250 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": {
+      "type": "string",
+      "enum": [
+        "1.0"
+      ]
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_-]{0,47}$"
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "model": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "ot",
+            "architecture",
+            "flow",
+            "c4-context",
+            "c4-container",
+            "c4-component",
+            "c4-code"
+          ]
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "nodes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_-]{0,47}$"
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "controller",
+                  "gateway",
+                  "broker",
+                  "scada",
+                  "twin",
+                  "device",
+                  "client",
+                  "service",
+                  "store",
+                  "queue",
+                  "person",
+                  "system",
+                  "external",
+                  "boundary",
+                  "component",
+                  "class",
+                  "interface",
+                  "enum",
+                  "start",
+                  "end",
+                  "step",
+                  "decision",
+                  "note"
+                ]
+              },
+              "label": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80
+              },
+              "detail": {
+                "type": "string",
+                "minLength": 0,
+                "maxLength": 140
+              },
+              "technology": {
+                "type": "string",
+                "minLength": 0,
+                "maxLength": 140
+              },
+              "parent": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9_-]{0,47}$"
+                  },
+                  {
+                    "type": "string",
+                    "enum": [
+                      ""
+                    ]
+                  }
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "type",
+              "label",
+              "detail",
+              "technology",
+              "parent"
+            ]
+          },
+          "maxItems": 200
+        },
+        "edges": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_-]{0,47}$"
+              },
+              "source": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_-]{0,47}$"
+              },
+              "target": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_-]{0,47}$"
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "flow",
+                  "uses",
+                  "data",
+                  "event",
+                  "command"
+                ]
+              },
+              "label": {
+                "type": "string",
+                "minLength": 0,
+                "maxLength": 140
+              },
+              "protocol": {
+                "type": "string",
+                "minLength": 0,
+                "maxLength": 140
+              }
+            },
+            "required": [
+              "id",
+              "source",
+              "target",
+              "type",
+              "label",
+              "protocol"
+            ]
+          },
+          "maxItems": 400
+        }
+      },
+      "required": [
+        "kind",
+        "title",
+        "nodes",
+        "edges"
+      ]
+    },
+    "view": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "direction": {
+          "type": "string",
+          "enum": [
+            "LR",
+            "TB"
+          ]
+        },
+        "theme": {
+          "type": "string",
+          "enum": [
+            "technical",
+            "sketch",
+            "mono"
+          ]
+        },
+        "placements": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_-]{0,47}$"
+              },
+              "x": {
+                "type": "integer",
+                "minimum": -100000,
+                "maximum": 100000
+              },
+              "y": {
+                "type": "integer",
+                "minimum": -100000,
+                "maximum": 100000
+              },
+              "pinned": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "id",
+              "x",
+              "y",
+              "pinned"
+            ]
+          },
+          "maxItems": 200
+        }
+      },
+      "required": [
+        "direction",
+        "theme",
+        "placements"
+      ]
+    },
+    "templateId": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_-]{0,47}$"
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "id",
+    "revision",
+    "model",
+    "view"
+  ]
+}

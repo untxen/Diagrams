@@ -1,0 +1,170 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "outcome": {
+      "type": "string",
+      "enum": [
+        "change",
+        "clarify"
+      ]
+    },
+    "question": {
+      "type": "string"
+    },
+    "title": {
+      "type": "string"
+    },
+    "kind": {
+      "type": "string",
+      "enum": [
+        "ot",
+        "architecture",
+        "flow",
+        "c4-context",
+        "c4-container",
+        "c4-component",
+        "c4-code"
+      ]
+    },
+    "direction": {
+      "type": "string",
+      "enum": [
+        "LR",
+        "TB"
+      ]
+    },
+    "putNodes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "controller",
+              "gateway",
+              "broker",
+              "scada",
+              "twin",
+              "device",
+              "client",
+              "service",
+              "store",
+              "queue",
+              "person",
+              "system",
+              "external",
+              "boundary",
+              "component",
+              "class",
+              "interface",
+              "enum",
+              "start",
+              "end",
+              "step",
+              "decision",
+              "note"
+            ]
+          },
+          "label": {
+            "type": "string"
+          },
+          "detail": {
+            "type": "string"
+          },
+          "technology": {
+            "type": "string"
+          },
+          "parent": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "label",
+          "detail",
+          "technology",
+          "parent"
+        ]
+      }
+    },
+    "putEdges": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          },
+          "target": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "flow",
+              "uses",
+              "data",
+              "event",
+              "command"
+            ]
+          },
+          "label": {
+            "type": "string"
+          },
+          "protocol": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "source",
+          "target",
+          "type",
+          "label",
+          "protocol"
+        ]
+      }
+    },
+    "removeNodes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "removeEdges": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "assumptions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "required": [
+    "outcome",
+    "question",
+    "title",
+    "kind",
+    "direction",
+    "putNodes",
+    "putEdges",
+    "removeNodes",
+    "removeEdges",
+    "assumptions"
+  ]
+}
