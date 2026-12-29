@@ -1,0 +1,11 @@
+{
+  "name": "diagrams-web-mcp",
+  "version": "0.2.0",
+  "private": true,
+  "description": "Browser diagram editor with an optional, local stdio MCP for Codex and Claude Code",
+  "type": "module",
+  "bin": {"diagrams-mcp": "./mcp.mjs"},
+  "files": ["docs/src", "mcp.mjs", "provider.mjs"],
+  "engines": {"node": ">=22.15"},
+  "scripts": {"test": "node --test test/*.test.mjs", "mcp": "node mcp.mjs", "dev": "node dev.mjs"}
+}
