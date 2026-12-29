@@ -2,6 +2,8 @@ import {empty,types,kinds,links,node,edge,free,chain,extend,propose,changes,exam
 import {icon,esc,vector,scene,bounds,geometry} from './draw.js'
 import {bridge} from './bridge.js'
 import {libraryUI} from './library.js'
+import {createExplorer} from './explore.js'
+import {addReferenceNotes} from './platforms.js'
 import {lookup,createTemplate,searchTemplates,orient,arrange} from './templates.js'
 const $=id=>document.getElementById(id)
 const qa=s=>[...document.querySelectorAll(s)]
@@ -15,6 +17,7 @@ for(const el of qa('[data-icon]')){
 let current=example(),selection=[],previous=[],following=[],tool='pointer',startId,drag,space=false
 let view={x:0,y:0,k:1},review=null,flash,timer,activeJob=null,library=[],copied
 const stage=$('stage'), input=one('#ask textarea'),dialog=$('dialog')
+let seriesId=current.id
 const settings='diagrams.web.v1.'
 const storage={
   read(k){try{return localStorage.getItem(settings+k)}catch{return null}},
@@ -40,7 +43,7 @@ function persist(){
   let ok=storage.set('doc.'+current.id,raw)
   if(ok){
     known.set(current.id,raw)
-    library=[{id:current.id,title:current.model.title,templateId:current.templateId},...readLibrary().filter(o=>o.id!==current.id)]
+    library=[{id:current.id,title:current.model.title,templateId:current.templateId,seriesId},...readLibrary().filter(o=>o.id!==current.id)]
     ok=storage.set('index',JSON.stringify(library))&&storage.set('last',current.id)
   }
   $('saved').textContent=ok?'Saved':'Unsaved'
@@ -54,6 +57,7 @@ function readLibrary(){
 function restore(id){
   const raw=storage.read('doc.'+id)
   const d=validate(JSON.parse(raw));known.set(id,raw)
+  addReferenceNotes(d)
   return d
 }
 function picked(id){return actual().model.nodes.find(x=>x.id===id)||actual().model.edges.find(x=>x.id===id)}
@@ -61,10 +65,11 @@ function actual(){return review?.next||current}
 function halt(){
   if(activeJob){activeJob.abort();link.stop();activeJob=null;resetSubmit()}
 }
-function openDocument(d){
+function openDocument(d,series){
   validate(d);halt()
   if(review)decide(false)
   if($('share').checked){$('share').checked=false;link.share(false)}
+  seriesId=series||readLibrary().find(s=>s.id===d.id)?.seriesId||d.id
   current=d;previous=[];following=[];selection=[];copied=null
   const url=new URL(location.href)
   if(d.templateId&&lookup(d.templateId))url.searchParams.set('template',d.templateId)
@@ -167,6 +172,19 @@ on('export',()=>{
 })
 on('new',()=>form('New diagram',field('Name','title','Untitled',100)+`<label>Type<select name="kind">${options(kinds,'architecture')}</select></label>`,b=>openDocument(empty(b.title.trim(),b.kind)),'Create'))
 const gallery=libraryUI({dialog,content:$('content'),show,openDocument,restore,readLibrary})
+const explorer=createExplorer($('explore'),$('world'),id=>{
+  if(review)return
+  selection=id?[id]:[];setTool('pointer');render()
+  if(!id)fit()
+  else{
+    const box=geometry(current).get(id)
+    if(box){
+      const {x,y,k}=view
+      if(x+box.x*k<75||x+(box.x+box.w)*k>stage.clientWidth-10||y+box.y*k<110||y+(box.y+box.h)*k>stage.clientHeight-85)fit()
+    }
+  }
+},id=>gallery.open(id,seriesId),edit)
+if($('explore'))one('[data-tab="explore"]').hidden=false
 on('gallery',gallery.browse)
 on('undo',()=>historyMove(previous,following));on('redo',()=>historyMove(following,previous))
 for(const [id,direction] of [['horizontal','LR'],['vertical','TB']]){
@@ -201,13 +219,14 @@ function setTool(t){
 }
 function render(){
   const d=actual(),m=d.model,locked=!!review
-  gallery.origin(d,locked)
+  gallery.origin(d,locked,seriesId)
   if(!locked)showIdeas()
   $('name').textContent=m.title;document.title=m.title+' · Diagrams'
   $('counts').textContent=`${kinds[m.kind]}  ·  ${m.nodes.filter(n=>n.type!=='boundary').length} nodes  ·  ${m.edges.length} connections`
   $('horizontal').setAttribute('aria-pressed',String(d.view.direction==='LR'))
   $('vertical').setAttribute('aria-pressed',String(d.view.direction==='TB'))
   $('world').innerHTML=scene(d,locked?review.marked:selection,true)
+  explorer.update(d,selection,locked)
   $('welcome').hidden=!!m.nodes.length||locked
   $('undo').disabled=!previous.length||locked;$('redo').disabled=!following.length||locked
   for(const el of qa('#toptools button,#palette button,#files,#doc,#new,#export,#submit,#share'))el.disabled=locked
@@ -216,6 +235,7 @@ function render(){
   $('scope').textContent=first&&!locked?'Selection · '+selection.map(id=>picked(id)?.label||'Connection').join(', '):''
   if(first&&!locked){
     $('selection').innerHTML=(selection.length===1?`<button data-do="edit">${icon('text')}Edit</button>`:'')+
+      (selection.length===1&&$('explore')?`<button data-do="explore">${icon('info')}Explore</button>`:'')+
       (first.source?'':`<button data-do="duplicate" title="Duplicate">${icon('copy')}</button>`)+
       `<button data-do="delete" title="Delete">${icon('bin')}</button><button data-do="clear" title="Clear selection">${icon('close')}</button>`
   }
@@ -228,7 +248,8 @@ function edit(id){
   const list=Object.fromEntries(current.model.nodes.filter(m=>!['note','boundary'].includes(m.type)).map(m=>[m.id,m.label]))
   const groups=current.model.nodes.filter(m=>m.type==='boundary'&&m.id!==id)
   const parent=groups.length?`<label>Boundary<select name="parent">${options({'':'None',...Object.fromEntries(groups.map(g=>[g.id,g.label]))},obj.parent)}</select></label>`:''
-  const fields=n?field('Technology or category','technology',obj.technology,140)+field('Details','detail',obj.detail,140)+
+  const fields=n?field('Technology or category','technology',obj.technology,140)+field('Canvas caption','detail',obj.detail,140)+
+    `<label>Implementation notes<textarea name="notes" placeholder="Explain this module, its data, interfaces and design decisions…" rows="5" maxlength="4000">${esc(obj.notes||'')}</textarea></label><small>Visible in Explore and editable JSON. Included when sharing with Copilot or MCP.</small>`+
     parent+`<label class="inline"><input name="pin" type="checkbox" ${pinned?'checked':''}> Keep position when arranging</label>`:
     field('Protocol','protocol',obj.protocol,140)+`<label>Source<select name="source">${options(list,obj.source)}</select></label><label>Target<select name="target">${options(list,obj.target)}</select></label>`
   form(n?'Edit node':'Edit connection',field('Label','label',obj.label,n?80:140)+`<label>Type<select name="type">${options(n?types:links,obj.type)}</select></label>`+fields,b=>{
@@ -289,6 +310,7 @@ on('palette',guard(e=>{
 on('selection',guard(e=>{
   const a=e.target.closest('button')?.dataset.do
   if(a==='clear'){selection=[];render()}
+  if(a==='explore')panel(true,'explore')
   if(a==='delete')remove()
   if(a==='edit')edit(selection[0])
   if(a==='duplicate')duplicate()
@@ -307,6 +329,9 @@ let lastTap={}
 stage.onpointerdown=guard(e=>{
   if(e.button===2||drag)return
   const id=e.target.closest('[data-id]')?.dataset.id,port=e.target.closest('[data-port]')
+  if(!review&&tool==='pointer'&&e.target.closest('[data-info]')){
+    selection=[id];render();panel(true,'explore');return
+  }
   if(!review&&port){setTool('edge');connect(id);return}
   if(!review&&tool==='edge'){connect(id);return}
   const hand=tool==='hand'||e.button===1||space||review
@@ -371,6 +396,9 @@ document.addEventListener('keydown',guard(e=>{
   if(k==='/'){e.preventDefault();gallery.browse()}
   if(k==='delete'||k==='backspace')remove()
   if(k==='f2')edit(selection[0])
+  if(k==='enter'&&e.target.closest('[data-info]')){
+    e.preventDefault();selection=[e.target.closest('[data-info]').dataset.info];render();panel(true,'explore');return
+  }
   if(k==='enter'&&e.target.closest('[data-id]')){
     const id=e.target.closest('[data-id]').dataset.id
     if(tool==='edge')connect(id);else{selection=[id];render();edit(id)}
@@ -397,6 +425,12 @@ function offer(result,ticket=null,base=current){
   const names=removed.map(o=>o.label||'connection').join(', ')
   $('summary').textContent=`${ticket?'MCP · ':''}+${added.length} added · ${modified.length} changed · ${removed.length} removed`
   $('extra').textContent=[names?'Removing '+names:'',...(result.assumptions||[])].filter(Boolean).join(' · ')
+  const notes=[...added,...modified].filter(n=>n.type&&n.notes!==undefined&&n.notes!==base.model.nodes.find(o=>o.id===n.id)?.notes)
+  if(notes.length){
+    const details=document.createElement('details')
+    details.innerHTML='<summary>Review changed notes ('+notes.length+')</summary>'+notes.map(n=>'<b>'+esc(n.label)+'</b><p class="notes">'+esc(n.notes||'Notes cleared')+'</p>').join('')
+    $('extra').append(details)
+  }
   review={...result,base,ticket,removed:removed.length,marked:[...added,...modified].map(o=>o.id)}
   $('preview').hidden=false
   if(small())panel(false)
@@ -422,8 +456,10 @@ function panel(open,tab){
   $('panel').hidden=!open;$('assistant').setAttribute('aria-expanded',String(open))
   if(tab){
     $('mcp').hidden=tab!=='mcp';$('chat').hidden=tab!=='chat'
+    if($('explore'))$('explore').hidden=tab!=='explore'
     for(const t of qa('.tabs button[data-tab]'))t.classList.toggle('active',t.dataset.tab===tab)
   }
+  explorer.update(actual(),selection,!!review)
   fit()
 }
 on('assistant',()=>panel($('panel').hidden))
@@ -527,6 +563,7 @@ function showIdeas(force=false){
   const ref=t?.category==='C4'?t.title:t?t.author+' · '+t.title:''
   $('guide').textContent=(ref?ref+'. ':'')+(local?'Use arrows for a new diagram or + to extend this one. Connect Codex or Claude Code for plain English edits.':'Describe a change in plain English. You can review it on the canvas before applying it.')
   $('ideas').replaceChildren()
+  if(t&&$('explore'))suggestion(t.levels?'Explore levels and modules':'Explore modules and connections','layout',()=>panel(true,'explore'))
   if(local){
     if(start)suggestion('+ '+start.label+' → '+(current.model.kind==='ot'?'Historian':'Metrics'),'plus')
     suggestion('Web → API → PostgreSQL','service')
@@ -552,6 +589,8 @@ $('ask').onsubmit=async e=>{
     if(request){
       const name=request[1].toLowerCase().replace(/^transformers$/,'transformer')
       const matches=searchTemplates(name)
+      const direct=lookup(name)||lookup(name.replaceAll(' ','-'))
+      if(direct){gallery.open(direct.id);if(small())panel(false);return}
       const exact=matches.find(t=>t.id===name||t.title.toLowerCase()===name||t.author.toLowerCase()===name)
       if(exact||matches.length===1){
         gallery.open((exact||matches[0]).id)
@@ -581,7 +620,7 @@ $('ask').onsubmit=async e=>{
     }
     const name=p==='codex'?'Codex':'Claude Code'
     const proceed=await new Promise(resolve=>{
-      show('Send to '+name+'?', '<p>Your prompt, diagram and selection will go to '+name+'. This may use your account quota.</p><div class="bar"><button id="cancelSend" class="border">Cancel</button><button id="confirmSend" class="primary">Send to '+name+'</button></div>')
+      show('Send to '+name+'?', '<p>Your prompt, diagram including implementation notes, and selection will go to '+name+'. This may use your account quota.</p><div class="bar"><button id="cancelSend" class="border">Cancel</button><button id="confirmSend" class="primary">Send to '+name+'</button></div>')
       dialog.addEventListener('close',()=>resolve(dialog.returnValue==='send'),{once:true})
       dialog.returnValue=''
       on('cancelSend',()=>dialog.close())
@@ -609,6 +648,7 @@ if(window.top!==window.self){
   if(last){try{current=restore(last)}catch{toast('Could not restore the last diagram.')}}
   const requested=new URL(location.href).searchParams.get('template')
   if(lookup(requested)&&(performance.getEntriesByType('navigation')[0]?.type!=='reload'||current.templateId!==requested))current=createTemplate(requested)
+  seriesId=readLibrary().find(s=>s.id===current.id)?.seriesId||current.id
   updateInput()
   persist();setTool('pointer');render();panel(!small(),'chat')
   window.addEventListener('pageshow',()=>link.resume())

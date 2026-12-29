@@ -61,6 +61,7 @@
                   "client",
                   "service",
                   "store",
+                  "bucket",
                   "queue",
                   "person",
                   "system",
@@ -86,6 +87,10 @@
                 "type": "string",
                 "minLength": 0,
                 "maxLength": 140
+              },
+              "notes": {
+                "type": "string",
+                "maxLength": 4000
               },
               "technology": {
                 "type": "string",

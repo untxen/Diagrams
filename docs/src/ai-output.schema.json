@@ -55,6 +55,7 @@
               "client",
               "service",
               "store",
+              "bucket",
               "queue",
               "person",
               "system",
@@ -77,6 +78,10 @@
           "detail": {
             "type": "string"
           },
+          "notes": {
+            "type": ["string", "null"],
+            "description": "Hidden implementation notes. Use null to preserve existing notes. Use an empty string only to clear them."
+          },
           "technology": {
             "type": "string"
           },
@@ -89,6 +94,7 @@
           "type",
           "label",
           "detail",
+          "notes",
           "technology",
           "parent"
         ]

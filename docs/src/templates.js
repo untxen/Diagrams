@@ -1,7 +1,52 @@
 // Original editable reference models. Sources explain patterns, not entire production estates.
 import {empty,example,node,edge,validate,check,layout} from './model.js'
+import {addStyles} from './styles.js'
+import {addApplications} from './applications.js'
+import {addPlatforms,series,addReferenceNotes} from './platforms.js'
+import {addAdvertising} from './advertising.js'
+import {addPopular} from './popular.js'
+import {addInference} from './inference.js'
+import {addCloudData} from './cloud-data.js'
+import {addCloudServices} from './cloud-services.js'
+import {addFormats} from './formats.js'
 
 const sources={
+  elastic:['Elastic · Clusters, nodes and shards','https://www.elastic.co/docs/deploy-manage/distributed-architecture/clusters-nodes-shards'],
+  replication:['Elastic · Reads and writes','https://www.elastic.co/docs/deploy-manage/distributed-architecture/reading-and-writing-documents'],
+  refresh:['Elastic · Near real-time search','https://www.elastic.co/docs/manage-data/data-store/near-real-time-search'],
+  databricks:['Microsoft · Azure Databricks architecture','https://learn.microsoft.com/en-us/azure/databricks/getting-started/high-level-architecture'],
+  spark:['Apache Spark · Cluster mode','https://spark.apache.org/docs/latest/cluster-overview.html'],
+  delta:['Delta Lake · Transaction protocol','https://github.com/delta-io/delta/blob/master/PROTOCOL.md'],
+  activities:['Microsoft · Pipelines and activities','https://learn.microsoft.com/en-us/azure/data-factory/concepts-pipelines-activities'],
+  runtimes:['Microsoft · Integration runtime','https://learn.microsoft.com/en-us/azure/data-factory/concepts-integration-runtime'],
+  postgres:['OpenAI · Scaling PostgreSQL for ChatGPT','https://openai.com/index/scaling-postgresql/'],
+  responses:['OpenAI · Streaming responses','https://developers.openai.com/api/docs/guides/streaming-responses'],
+  claude:['Anthropic · Streaming Messages','https://platform.claude.com/docs/en/build-with-claude/streaming'],
+  vllm:['vLLM · Model serving','https://docs.vllm.ai/en/stable/'],
+  local:['llama.cpp · Local inference','https://github.com/ggml-org/llama.cpp'],
+  ollama:['Ollama · Context length','https://docs.ollama.com/context-length'],
+  kv:['Hugging Face · Cache strategies','https://huggingface.co/docs/transformers/en/kv_cache'],
+  gmail:['Google · Gmail messages, threads and labels','https://developers.google.com/workspace/gmail/api/guides?hl=en'],
+  sync:['Google · Gmail synchronization','https://developers.google.com/workspace/gmail/api/guides/sync?hl=en'],
+  push:['Google · Gmail push notifications','https://developers.google.com/workspace/gmail/api/guides/push?hl=en'],
+  tiles:['Google Maps · Map Tiles API','https://developers.google.com/maps/documentation/tile/overview?hl=en'],
+  routes:['Google Maps · Compute Routes','https://developers.google.com/maps/documentation/routes/compute-route-over?hl=en'],
+  eta:['Google DeepMind · Traffic prediction','https://deepmind.google/blog/traffic-prediction-with-advanced-graph-neural-networks/'],
+  whatsapp:['Meta · Multi-device messaging','https://engineering.fb.com/2021/07/14/security/whatsapp-multi-device/'],
+  slack:['Slack · Real-time messaging','https://slack.engineering/real-time-messaging/'],
+  dropbox:['Dropbox · Rewriting the sync engine','https://dropbox.tech/infrastructure/rewriting-the-heart-of-our-sync-engine'],
+  uber:['Uber · H3 spatial index','https://www.uber.com/blog/h3/'],
+  objects:['Google Cloud · Objects and metadata','https://docs.cloud.google.com/storage/docs/objects?hl=en'],
+  uploads:['Google Cloud · Resumable uploads','https://docs.cloud.google.com/storage/docs/resumable-uploads?hl=en'],
+  ports:['Alistair Cockburn · Hexagonal architecture','https://alistair.cockburn.us/hexagonal-architecture'],
+  plugins:['VS Code · Extension manifests','https://code.visualstudio.com/api/references/extension-manifest'],
+  vfs:['Linux · Virtual file system','https://docs.kernel.org/filesystems/vfs.html'],
+  ipc:['seL4 · Interprocess communication','https://docs.sel4.systems/Tutorials/ipc.html'],
+  styles:['Microsoft · Architecture styles','https://learn.microsoft.com/en-us/azure/architecture/guide/architecture-styles/'],
+  cqrs:['Microsoft · CQRS','https://learn.microsoft.com/en-us/azure/architecture/patterns/cqrs'],
+  pipes:['Microsoft · Pipes and filters','https://learn.microsoft.com/en-us/azure/architecture/patterns/pipes-and-filters'],
+  scene:['Blender · Dependency graph','https://developer.blender.org/docs/features/core/depsgraph/'],
+  engine:['Godot · Engine architecture','https://docs.godotengine.org/en/stable/engine_details/architecture/godot_architecture_diagram.html'],
   video:['YouTube · Video infrastructure','https://blog.youtube/inside-youtube/new-era-video-infrastructure/'],
   ggc:['Google · Edge network','https://peering.google.com/#/infrastructure'],
   vitess:['Vitess · History at YouTube','https://vitess.io/docs/24.0/overview/history/'],
@@ -25,8 +70,8 @@ const sources={
 // A grid keeps related views legible and gives each editable node a stable semantic ID.
 function graph(title,kind){
   const doc=empty(title,kind)
-  function add(id,type,label,x,y,parent='',technology='',detail=''){
-    doc.model.nodes.push({...node(type,label,id),technology,detail,parent})
+  function add(id,type,label,x,y,parent='',technology='',detail='',notes=''){
+    doc.model.nodes.push({...node(type,label,id),technology,detail,parent,...(notes?{notes}:{})})
     doc.view.placements.push({id,x:Math.round(x*352),y:Math.round(y*248),pinned:false})
   }
   function group(id,label){add(id,'boundary',label,0,0)}
@@ -37,26 +82,26 @@ function graph(title,kind){
   return {doc,add,group,wire,lines}
 }
 export const templates=[]
-function register(id,category,author,title,description,refs,build,kind='architecture'){
-  templates.push({id,category,author,title,description,sources:refs.map(k=>sources[k]),kind,build})
+function register(id,category,author,title,description,refs,build,kind='architecture',metadata={}){
+  templates.push({id,category,author,title,description,sources:refs.map(k=>Array.isArray(k)?k:sources[k]),kind,build,...metadata})
 }
 
 register('youtube','Streaming','YouTube','Video streaming',
   'Upload, transcode and deliver video. This design adds a sample catalog, queue and playback API to published processing and caching patterns.',
-  ['video','ggc','vitess'],({add,group,lines})=>{
+  ['video','ggc','vitess','objects','uploads'],({add,group,lines})=>{
     group('ingest','Media processing')
     group('delivery','Video delivery')
     group('control','Discovery & playback')
     add('creator','person','Creator',0,0)
     add('upload','gateway','Upload API',1,0,'ingest','Resumable','Receives video chunks')
-    add('original','store','Source videos',2,0,'ingest','Object storage')
+    add('original','bucket','Source videos',2,0,'ingest','Object storage','Original media bytes')
     add('encoder','service','Transcoders',3,0,'ingest','Video compute','Encode multiple bitrates')
     add('pack','service','Packager',4,0,'delivery','Adaptive video','Builds media segments')
-    add('origin','store','Media origin',5,0,'delivery','Object storage')
+    add('origin','bucket','Media origin',5,0,'delivery','Object storage','Encoded segments')
     add('catalog','service','Catalog API',1,1,'ingest','Metadata')
     add('queue','queue','Encoding jobs',2,1,'ingest','Work queue')
     add('schedule','component','Job scheduler',3,1,'ingest','Worker pool')
-    add('manifests','store','Manifests',4,1,'delivery','DASH / HLS')
+    add('manifests','bucket','Manifests',4,1,'delivery','DASH / HLS')
     add('cache','gateway','Edge caches',5,1,'delivery','Google GGC','Stores popular video')
     add('viewer','person','Viewer',0,2)
     add('browse','client','Browse videos',1,2,'control','Web / mobile')
@@ -65,7 +110,7 @@ register('youtube','Streaming','YouTube','Video streaming',
     add('player','client','Video player',4,2,'','Adaptive bitrate')
     add('telemetry','queue','Playback events',5,2,'','Event stream')
     add('search','service','Search API',1,3,'control','Discovery')
-    add('db','store','Video catalog',2,3,'control','Vitess / MySQL')
+    add('db','store','Video catalog',2,3,'control','Vitess / MySQL','Metadata and object keys')
     add('metrics','service','Quality metrics',5,3,'','Analytics')
     lines(['creator','upload','Uploads'],['upload','original','Saves'],['original','encoder','Source bytes'],
       ['encoder','pack','Renditions'],['pack','origin','Segments'],['upload','catalog','Registers'],
@@ -135,6 +180,13 @@ register('netflix','Streaming','Netflix','Edge video delivery',
       ['router','device','Edge URL'],['device','quality','Samples','event'],['quality','health','Reports'],['health','router','Availability'])
   })
 
+addPopular(register)
+addInference(register)
+addCloudData(register)
+addAdvertising(register)
+addApplications(register)
+addStyles(register)
+
 register('winui','Desktop','Microsoft','Windows desktop · MVVM',
   'Build a WinUI or WPF order editor with observable state, asynchronous commands and offline storage. The sync flow is an example.',
   ['mvvm'],({add,group,lines})=>{
@@ -185,13 +237,13 @@ register('azure-worker','Cloud','Microsoft Azure','Web-Queue-Worker',
     add('browser','client','Browser',0,1)
     add('entra','external','Microsoft Entra',0,0,'','Identity')
     add('front','gateway','Front Door',1,1,'web','Azure CDN')
-    add('static','store','Static files',1,0,'web','Blob Storage')
+    add('static','bucket','Static files',1,0,'web','Blob Storage')
     add('app','service','Web app',2,1,'web','App Service')
     add('cache','store','Read cache',2,0,'web','Redis')
     add('queue','queue','Work items',3,1,'background','Service Bus')
     add('worker','service','Job processor',4,1,'background','Functions')
     add('sql','store','Job state',3,0,'background','Azure SQL')
-    add('files','store','Results',4,0,'background','Blob Storage')
+    add('files','bucket','Results',4,0,'background','Blob Storage')
     add('dead','queue','Dead letters',4,2,'background','Service Bus')
     add('ops','person','Operator',5,2)
     lines(['browser','entra','Signs in'],['browser','front','HTTPS'],['front','static','Assets'],['front','app','Requests'],
@@ -569,6 +621,21 @@ pattern('Behavioral','Chain of Responsibility','Pass a request between handlers.
 for(const [id,title,kind] of [['plant','Plant telemetry','ot'],['flow','Order validation','flow'],['web','Web platform','architecture']]){
   register(id,'Basics','Quick start',title,'A small editable example to try the canvas tools.',[],null,kind)
 }
+addPlatforms(register)
+for(const t of templates.filter(t=>t.category==='Cloud')){
+  t.provider=t.author==='Elasticsearch'?'Elastic':'Azure'
+  t.workload=t.author==='Elasticsearch'?'Search':t.author==='Microsoft Azure'?'Compute':'Analytics'
+}
+const cloudSeries=addCloudServices(register)
+const formatSeries=addFormats(register)
+for(const family of [...series,...cloudSeries,...formatSeries]){
+  const levels=family.map(([id,name])=>({id,name}))
+  levels.forEach(({id},index)=>{
+    const t=lookup(id)
+    t.level=index+1
+    t.levels=levels
+  })
+}
 export function lookup(id){return templates.find(t=>t.id===id)}
 export function createTemplate(id){
   const t=lookup(id)
@@ -577,6 +644,7 @@ export function createTemplate(id){
   if(t.build)t.build(g)
   const d=t.build?g.doc:example(t.kind)
   d.templateId=t.id
+  addReferenceNotes(d)
   return validate(d)
 }
 export function templateInfo(id){
@@ -606,6 +674,27 @@ export function arrange(d){
   return layout(d,true)
 }
 const aliases={
+  'data-factory':'adf azure data factory etl pipelines',
+  chatgpt:'chatgpt chat gpt claude cloud ai hosted chatbot assistant llm',
+  'llm-serving':'chatgpt claude cloud ai serving vllm inference at scale gpu batching',
+  'local-ai':'local ai llm offline on device ollama llama.cpp gguf hardware software',
+  gmail:'email inbox mail client',
+  'google-maps':'google maps directions gps navigation',
+  advertising:'ads adtech advertising platform ad manager campaign management media buying',
+  'ad-campaign':'ad groups ad sets audience targeting and creatives',
+  'ad-serving':'real time ad server auction bidding segment matching',
+  'ad-reporting':'click conversions impressions tracking attribution reporting',
+  hexagonal:'hexagon ports adapters clean domain driven design ddd',
+  microkernel:'plugins plug-ins extension architecture micro kernel',
+  kernel:'monolithic kernel operating systems os',
+  'microkernel-os':'micro kernel operating systems os',
+  layered:'n-tier n tier three tier 3 tier layers',
+  'editor-3d':'3d app 3d editor 3d modeling modelling blender scene graph viewport',
+  game:'video game engine game loop gamedev ecs entity component system 3d',
+  multiplayer:'netcode game server network multiplayer game client server',
+  'code-editor':'ide programming language server lsp',
+  'video-editor':'nonlinear editing nle video production',
+  whiteboard:'collaboration collaborative drawing diagrams editor canvas',
   transformer:'transformers neural networks machine learning attention nlp',
   llama:'transformers large language models llm inference generative ai',
   mixtral:'transformers moe mixture of experts llm',
@@ -626,7 +715,7 @@ export function searchTemplates(query='',category='All'){
     if(category!=='All'&&category!==t.category)return false
     if(!indices.has(t.id)){
       const {nodes,edges}=createTemplate(t.id).model
-      indices.set(t.id,[t.id,t.category,t.author,t.title,t.description,t.kind,aliases[t.id],...nodes.flatMap(n=>[n.label,n.technology,n.type,n.detail]),...edges.flatMap(e=>[e.protocol,e.label])].join(' ').toLowerCase())
+      indices.set(t.id,[t.id,t.category,t.author,t.title,t.description,t.kind,t.provider,t.workload,aliases[t.id],...nodes.flatMap(n=>[n.label,n.technology,n.type,n.detail,n.notes]),...edges.flatMap(e=>[e.protocol,e.label])].join(' ').toLowerCase())
     }
     return terms.every(q=>indices.get(t.id).includes(q))
   })

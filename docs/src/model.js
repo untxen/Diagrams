@@ -2,7 +2,7 @@
 export const kinds = {ot:'Industrial',architecture:'Architecture',flow:'Flowchart','c4-context':'C4 · Context','c4-container':'C4 · Containers','c4-component':'C4 · Components','c4-code':'C4 · Code'}
 export const types = {
   controller:'PLC', gateway:'Gateway', broker:'Broker', scada:'SCADA', twin:'Digital twin',
-  device:'Device', client:'Client', service:'Service', store:'Database',
+  device:'Device', client:'Client', service:'Service', store:'Database', bucket:'Object storage',
   queue:'Queue', person:'Person', system:'System', external:'External system', boundary:'Boundary',
   component:'Component',class:'Class',interface:'Interface',enum:'Enumeration',
   start:'Start', end:'End', step:'Process', decision:'Decision', note:'Note'
@@ -33,7 +33,9 @@ export function validate(d,view=true){
   const all=[...m.nodes,...m.edges].map(n=>n?.id)
   check(all.every(ident)&&new Set(all).size===all.length,'Duplicate or invalid ID')
   for(const n of m.nodes){
-    check(shape(n,'id type label detail technology parent')&&has(types,n.type)&&str(n.label,80,1)&&str(n.detail)&&str(n.technology),'Check the node details')
+    const annotated=n!=null&&Object.hasOwn(n,'notes')
+    check(shape(n,'id type label detail technology parent'+(annotated?' notes':''))&&has(types,n.type)&&str(n.label,80,1)&&str(n.detail)&&str(n.technology),'Check the node details')
+    if(annotated)check(typeof n.notes==='string'&&n.notes.length<=4000&&!/[\x00-\x08\x0b\x0c\x0e-\x1f]/.test(n.notes),'Use up to 4,000 characters for node notes')
     check(n.parent===''||(n.type!=='boundary'&&match(n.parent,m.nodes)?.type==='boundary'),'Invalid group')
   }
   const seen=new Set()
@@ -120,7 +122,13 @@ export function propose(base,p,selection=[]){
     for(let i=0;i<=p.putNodes.length;i++)for(const e of p.putEdges)if(reached.has(e.source)||reached.has(e.target)){reached.add(e.source);reached.add(e.target)}
     check(p.putNodes.every(n=>reached.has(n.id)),'Connect new nodes to the selection')
   }
-  m.nodes=update(m.nodes,p.putNodes,p.removeNodes)
+  // Older clients omit notes. The strict provider schema uses null for unchanged notes.
+  m.nodes=update(m.nodes,p.putNodes.map(n=>{
+    if(n.notes!=null)return n
+    const {notes,...next}=n,old=match(n.id,m.nodes)
+    if(old?.notes!==undefined)next.notes=old.notes
+    return next
+  }),p.removeNodes)
   m.edges=update(m.edges,p.putEdges,p.removeEdges)
   m.title=p.title;m.kind=p.kind;next.view.direction=p.direction
   layout(next,!!base.model.nodes.length)
@@ -156,6 +164,7 @@ export function example(kind='ot'){
   return layout(d)
 }
 function infer(s){
+  if(/object stor(age|e)|blob stor(age|e)|\bbucket\b|\bs3\b/i.test(s))return 'bucket'
   const rules=[[/^plc\b/i,'controller'],[/gateway/i,'gateway'],[/mqtt|broker/i,'broker'],[/scada/i,'scada'],[/digital twin|twin/i,'twin'],[/sql|database|data store|historian|redis|^db$/i,'store'],[/queue/i,'queue'],[/client|app|web/i,'client'],[/person|user|customer/i,'person']]
   return rules.find(([r])=>r.test(s))?.[1]||'service'
 }

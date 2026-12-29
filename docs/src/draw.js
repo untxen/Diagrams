@@ -31,6 +31,7 @@ const paths={
   file:'M5 2h10l4 4v16H5zM14 2v6h5M9 12h6M9 16h5'
 }
 Object.assign(paths,{
+  bucket:'M12 2l8 4.5v9L12 20l-8-4.5v-9zM4 6.5l8 4.5 8-4.5M12 11v9M2 19l10 4 10-4',
   horizontal:'M2 7h5v10H2zM17 7h5v10h-5zM9 12h6m-3-3 3 3-3 3',
   vertical:'M7 2h10v5H7zM7 17h10v5H7zM12 9v6m-3-3 3 3 3-3',
   component:'M7 3h14v18H7v-4m0-4v-2m0-4V3M3 7h8v4H3zm0 6h8v4H3z',
@@ -44,7 +45,7 @@ export function lineIcon(name){
   return `<path d="${paths[name]||paths.step}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>`
 }
 export const icon=(name,size=18)=>`<svg width="${size}" height="${size}" viewBox="0 0 24 24" aria-hidden="true">${lineIcon(name)}</svg>`
-const color={controller:'#2962d9',gateway:'#008875',broker:'#7651d5',scada:'#2175b9',twin:'#c35a1d',store:'#b24f7e',note:'#a56504',person:'#127a74',decision:'#ca7123',end:'#087e61',queue:'#9063cc'}
+const color={controller:'#2962d9',gateway:'#008875',broker:'#7651d5',scada:'#2175b9',twin:'#c35a1d',store:'#b24f7e',bucket:'#9a5908',note:'#a56504',person:'#127a74',decision:'#ca7123',end:'#087e61',queue:'#9063cc'}
 Object.assign(color,{class:'#395fb7',component:'#0c7a86',interface:'#9349af',external:'#606c7c',system:'#4e45bd',device:'#41789b',client:'#2566ad',service:'#514dbe',step:'#55677e',start:'#078069'})
 export const ink=(t,mono)=>mono?'#2c3542':color[t]||'#4654bc'
 function wrap(s,max){
@@ -63,7 +64,7 @@ const fitText=(s,size,width)=>{
 }
 export function height(n){
   const head=n.type==='person'?(n.technology&&n.technology!=='Person'?118:100):
-    ({decision:114,store:108,twin:104,scada:100,queue:100})[n.type]||H
+    ({decision:114,store:108,bucket:108,twin:104,scada:100,queue:100})[n.type]||H
   const code=['class','interface','enum'].includes(n.type)
   return head+(wrap(n.label,18).length-1)*19+Math.max(0,details(n).length-(code?1:0))*16
 }
@@ -118,6 +119,15 @@ export function silhouette(type,h,c,outline,sw=1.6){
       return bg(`M24 0H160L184 ${h/2}L160 ${h}H24L0 ${h/2}Z`,.075)
     case 'decision':
       return bg(`M92 0L184 ${h/2}L92 ${h}L0 ${h/2}Z`,.11)
+    case 'bucket':{
+      const base=h-10
+      const cubes=[69,92,115].map(x=>`<g transform="translate(${x} 3)">
+        ${path('M0 0L10 5V17L0 22L-10 17V5Z')}
+        <path d="M-10 5L0 10V22L-10 17Z" ${tint(.16)}/><path d="M10 5L0 10V22L10 17Z" ${tint(.45)}/>
+        ${line('M-10 5L0 10L10 5M0 10V22')}</g>`).join('')
+      return bg(`M0 24L12 13H172L184 24V${base}L172 ${h}H12L0 ${base}Z`,.045)+
+        `<path d="M0 ${base}H184L172 ${h}H12Z" ${tint(.22)}/>`+line(`M0 ${base}H184`)+cubes
+    }
     case 'start': case 'end':
       return rect(0,0,W,h,Math.min(47,h/2))+`<rect width="184" height="${h}" rx="47" ${tint(.09)}/>`
     case 'note':
@@ -179,7 +189,8 @@ function drawNode(n,p,selected,mono,edit){
         detailY=baseline+36+(lines.length-1)*19
       }
       break
-    case 'store':
+    case 'store':case 'bucket':
+      if(kind==='bucket')width=152
       baseline=54;paint+=captionAt(92,75+(lines.length-1)*19,143)
       detailY=94+(lines.length-1)*19
       break
@@ -222,6 +233,7 @@ function drawNode(n,p,selected,mono,edit){
   detailY??=baseline+19*lines.length
   paint+=extra.map((l,i)=>text(l,center,detailY+i*16,12.5,muted,kind==='decision'?108:width,400,anchor)).join('')
   if(p.pinned)paint+='<circle cx="166" cy="10" r="4" fill="#52627d" stroke="white"/>'
+  if(edit&&n.notes)paint+=`<g data-info="${n.id}" transform="translate(181 4)" role="button" aria-label="Explore ${esc(n.label)}" tabindex="0"><title>Explore ${esc(n.label)}</title><circle r="11" fill="#fff" stroke="${c}" stroke-width="1.5"/><path d="M0 -1V5M0 -5v.1" stroke="${c}" stroke-width="2.5" stroke-linecap="round"/></g>`
   if(edit&&selected){
     paint+=`<rect x="-5" y="-5" width="${p.w+10}" height="${p.h+10}" rx="12" fill="none" stroke="#6555e8" stroke-width="1.5" stroke-dasharray="4 4" pointer-events="none"/>`
     if(n.type!=='note')paint+=`<circle data-port="${n.id}" cx="${p.w}" cy="${p.h/2}" r="7" stroke="white" stroke-width="2" fill="#6555e8"/>`
