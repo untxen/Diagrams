@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://127.0.0.1:4178 http://127.0.0.1:4179; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <title>Diagrams</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header>
+  <button id="files" aria-label="Documents" title="Documents"><img src="icon.svg" alt="" width="33" height="33"><strong>Diagrams</strong></button>
+  <i class="sep"></i>
+  <button id="doc" title="Open or rename"><span id="name">Untitled</span><i data-icon="down"></i></button>
+  <span id="saved" role="status">Local</span>
+  <div class="fill"></div>
+  <button id="undo" data-icon="undo" title="Undo (Ctrl+Z)"></button>
+  <button id="redo" data-icon="redo" title="Redo (Ctrl+Y)"></button>
+  <i class="sep"></i>
+  <button id="new" title="New diagram"><i data-icon="plus"></i><span>New</span></button>
+  <button id="export" class="border" title="Export"><i data-icon="export"></i><span>Export</span></button>
+  <button id="assistant" class="primary" title="Copilot and MCP"><i data-icon="spark"></i><span>Copilot</span></button>
+</header>
+<main>
+<section id="board" aria-label="Canvas">
+  <svg id="stage" xmlns="http://www.w3.org/2000/svg" font-family="Arial,sans-serif" tabindex="0" aria-label="Editable diagram"><g id="world"></g></svg>
+  <div class="bar floating" id="toptools">
+    <button id="gallery" title="Browse templates (/)"><i data-icon="system"></i>Templates<i data-icon="down"></i></button>
+    <i class="sep"></i>
+    <button id="layout" title="Arrange unpinned nodes"><i data-icon="layout"></i>Arrange</button>
+    <button id="direction" title="Change layout direction">LR</button>
+  </div>
+  <div id="origin" class="bar floating" hidden></div>
+  <div id="palette" class="floating" role="toolbar" aria-label="Tools">
+    <button data-tool="pointer" title="Select (V)" data-icon="pointer"></button>
+    <button data-tool="hand" title="Pan (H)" data-icon="hand"></button>
+    <i class="sep"></i>
+    <button data-tool="add" title="Add node (A)" data-icon="plus"></button>
+    <button data-tool="step" title="Process (R)" data-icon="step"></button>
+    <button data-tool="decision" title="Decision (D)" data-icon="decision"></button>
+    <button data-tool="edge" title="Connect (C)" data-icon="arrow"></button>
+    <button data-tool="note" title="Note (N)" data-icon="note"></button>
+    <i class="sep"></i>
+    <button data-tool="bin" title="Delete selection (Del)" data-icon="bin"></button>
+  </div>
+  <div id="zoom" class="bar floating">
+    <button id="out" data-icon="minus" title="Zoom out"></button>
+    <button id="percent" title="Actual size">100%</button>
+    <button id="in" data-icon="plus" title="Zoom in"></button>
+    <i class="sep"></i>
+    <button id="fit" data-icon="fit" title="Fit to canvas (F)"></button>
+  </div>
+  <div id="counts"></div>
+  <div id="welcome" hidden><h2>Start a diagram</h2><p>Add a node or describe your diagram in Copilot.</p><button class="primary" id="first">Add node</button></div>
+  <div id="selection" class="floating bar" hidden></div>
+  <div id="hint" role="status" hidden></div>
+</section>
+<aside id="panel" aria-label="Assistant">
+  <div class="tabs">
+    <button data-tab="chat" class="active"><i data-icon="spark"></i>Copilot</button>
+    <button data-tab="mcp"><i data-icon="plug"></i>MCP</button>
+    <div class="fill"></div>
+    <button data-action="close-panel" title="Close panel" data-icon="close"></button>
+  </div>
+  <section id="chat">
+    <div id="chatroll">
+      <div id="intro">
+        <div class="star" data-icon="spark"></div>
+        <h2>What would you like to draw?</h2>
+        <p id="guide">Link steps with arrows, or connect Codex or Claude Code to describe your diagram in plain English.</p>
+        <h3>Try an example</h3>
+        <div id="ideas"></div>
+      </div>
+      <div id="history" aria-live="polite"></div>
+    </div>
+    <div class="composer">
+      <div id="scope"></div>
+      <form id="ask">
+        <textarea maxlength="4000" rows="3" aria-label="Diagram prompt" placeholder="Web → API → Database"></textarea>
+        <div class="bar">
+          <select id="provider" aria-label="Provider"><option value="local">Local · arrows</option><option value="codex">Codex</option><option value="claude">Claude Code</option></select>
+          <div class="fill"></div>
+          <button type="submit" class="primary" id="submit" data-icon="send" title="Send (Enter)"></button>
+        </div>
+      </form>
+      <button class="connect" data-tab="mcp"><i class="dot"></i><span id="status">Connect to this computer</span></button>
+    </div>
+  </section>
+  <section id="mcp" hidden>
+    <h2>Connect your agent</h2>
+    <p>Pair this tab with Codex or Claude Code on this computer to share diagrams and review edits.</p>
+    <div id="pairing">
+      <details>
+      <summary>First time? Register the MCP server</summary>
+      <label>Client <select id="client"><option value="codex">Codex</option><option value="claude">Claude Code</option></select></label>
+      <label class="inline"><input id="allowAI" type="checkbox" checked> Allow requests from Copilot</label>
+      <code id="command"></code>
+      <button id="copycmd" class="border"><i data-icon="copy"></i> Copy command</button>
+      <p class="small">Run this command with Node.js 22.15+, npm and Git. Your agent starts the server. Copilot requests may use your account quota.</p>
+      </details>
+      <h3>Pair this tab</h3>
+      <p>In a new session, ask your agent to run <b>diagram_pair</b>. Enter the code here within 10 minutes.</p>
+      <form id="pair"><div class="pairrow"><label>Port<select id="port"><option>4178</option><option>4179</option></select></label><label>PIN<input required id="pin" inputmode="numeric" pattern="[0-9]{8}" placeholder="8 digits" maxlength="8" autocomplete="off"></label></div>
+        <label class="inline"><input type="checkbox" id="remember"> Reconnect after reloading this tab</label>
+        <p class="small">If enabled, this tab stores a temporary session key. Sharing always starts off.</p>
+        <button class="primary wide">Connect</button>
+      </form>
+    </div>
+    <div id="connected" hidden>
+      <h3>Paired session</h3>
+      <p id="online"></p>
+      <button id="refresh" class="border">Check providers again</button>
+      <label class="inline"><input type="checkbox" id="share"> Share this diagram with MCP</label>
+      <p>While sharing, your agent can read this diagram and your selection. You review each change before applying it.</p>
+      <button class="primary wide" data-tab="chat">Open Copilot</button>
+      <button id="disconnect" class="wide border">Disconnect</button>
+    </div>
+    <p id="notice" role="status"></p>
+  </section>
+</aside>
+</main>
+<section id="preview" hidden aria-label="Proposed changes"><div><strong id="summary"></strong><small id="extra"></small></div><div class="bar"><button id="reject" class="border">Discard</button><button id="accept" class="primary">Apply changes</button></div></section>
+<div id="toast" role="status" hidden></div>
+<dialog id="dialog" aria-labelledby="caption"><div class="bar"><h2 id="caption"></h2><div class="fill"></div><button id="close" title="Close" data-icon="close"></button></div><div id="content"></div></dialog>
+<script type="module" src="src/app.js"></script>
+</body>
+</html>
