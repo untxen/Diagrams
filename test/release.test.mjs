@@ -22,7 +22,7 @@ test('each versioned browser import resolves in the deployed docs folder',async(
       assert.equal(version,pkg.version,name+' → '+path)
     }
   }
-  for(const html of ['index.html','mermaid-frame.html']){
+  for(const html of ['index.html','mermaid-frame.html','algorithms.html']){
     for(const [,path,version] of (await read('docs/'+html)).matchAll(/(?:href|src)="([\w./-]+\.(?:js|css))\?v=([^"]+)"/g)){
       assert.ok(path.startsWith('src/')?modules.includes(path.slice(4)):assets.includes(path),path)
       assert.equal(version,pkg.version,path)

@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Algorithm browser checks</title>
+<style>
+  body{font:15px/1.5 system-ui;color:#192640;margin:20px}
+  button,select{font:inherit;padding:5px 10px}
+  iframe{border:1px solid #ccd3e6;display:block;margin-top:8px}
+  #sandbox{position:absolute;top:200px;left:2000px;visibility:hidden}
+  pre{white-space:pre-wrap;max-width:1300px}
+</style>
+<h1>Algorithm browser checks</h1>
+<p>Uses built-in examples in temporary practice mode. Each control runs locally.</p>
+<button id="audit">Audit SVG bounds</button>
+<button id="interaction">Check player controls</button>
+<button id="exports">Check exported examples</button>
+<button id="sizes">Check viewport widths</button>
+<select aria-label="Viewport" id="width"><option>1366</option><option>390</option><option>768</option><option>1024</option><option>1280</option><option>1600</option></select>
+<p role="status">Ready</p><pre id="result"></pre>
+<iframe title="Test player" width="1366" height="768" src="algorithms.html?practice"></iframe>
+<svg id="sandbox" viewBox="0 0 800 400" xmlns="http://www.w3.org/2000/svg" width="800" height="400" font-family="Arial,sans-serif"></svg>
+<script type="module">
+import {lessons,byId} from './src/algo-catalog.js'
+import {runTrace,pairedTrace} from './src/algo-player.js'
+import {illustration,replayHTML} from './src/algo-export.js'
+import {makePNG} from './src/transfer.js'
+const $=id=>document.getElementById(id),screen=document.querySelector('iframe'),status=document.querySelector('[role=status]')
+const setSize=w=>{screen.width=w;screen.height=w<600?844:w<1150?920:768}
+$('width').onchange=e=>setSize(e.target.value)
+function check(ok,msg){if(!ok)throw Error(msg)}
+function report(id,fn) {
+  $(id).onclick=async()=>{
+    for(const button of document.querySelectorAll('button'))button.disabled=true
+    status.textContent='Testing…'
+    $('result').textContent=''
+    try{status.textContent=await fn()}
+    catch(e){status.textContent='Failed. '+e.message;$('result').textContent=e.stack}
+    finally{for(const button of document.querySelectorAll('button'))button.disabled=false}
+  }
+}
+function load(src,html){
+  return new Promise(resolve=>{
+    screen.onload=()=>{screen.onload=null;resolve(screen.contentDocument)}
+    if(html)screen.srcdoc=html
+    else{screen.src=src;screen.removeAttribute('srcdoc')}
+  })
+}
+report('audit',async()=>{
+  const svg=$('sandbox'),parser=new DOMParser(),issues=new Map(),overlap=new Map()
+  let count=0,runs=0
+  for(const a of lessons) {
+    for(const [sample,ex] of [{},...a.examples].entries()){
+      const {frames}=runTrace(a,ex.values)
+      runs++
+      for(const [i,f] of frames.entries()){
+        const first=i===0||i===frames.length-1||i===Math.floor(frames.length/2)
+        if(sample&&!first)continue
+        const src=a.draw(f,'test')
+        if(first){
+          const xml=parser.parseFromString('<svg xmlns="http://www.w3.org/2000/svg">'+src+'</svg>','image/svg+xml')
+          check(!xml.querySelector('parsererror'),a.id+' invalid SVG at step '+i)
+        }
+        svg.innerHTML=src
+        const b=svg.getBBox()
+        const amount=Math.max(0,-b.x,-b.y,b.x+b.width-800,b.y+b.height-400)
+        if(amount>1.5&&amount>(issues.get(a.id)?.amount||0))issues.set(a.id,{sample,step:i+1,amount:Math.round(amount),box:[b.x,b.y,b.width,b.height].map(Math.round)})
+        if(first&&!overlap.has(a.id)){
+          const rects=[]
+          for(const node of svg.querySelectorAll('text')){
+            const r=node.getBoundingClientRect()
+            const other=rects.find(p=>Math.min(p.r.right,r.right)-Math.max(p.r.left,r.left)>3&&Math.min(p.r.bottom,r.bottom)-Math.max(p.r.top,r.top)>4)
+            if(other){overlap.set(a.id,[sample,i+1,other.label,node.textContent]);break}
+            rects.push({r,label:node.textContent})
+          }
+        }
+        count++
+      }
+    }
+  }
+  svg.replaceChildren()
+  $('result').textContent=[...issues,...overlap].map(([key,v])=>key+' '+JSON.stringify(v)).join('\n')
+  return `Checked ${count} SVG frames from ${runs} runs of ${lessons.length} lessons. ${issues.size} outside bounds. ${overlap.size} possible text collisions.`
+})
+report('sizes',async()=>{
+  const doc=await load('algorithms.html?practice&algorithm=red-black-insert')
+  const problems=[]
+  const verify=(label,els,w)=>{
+    for(const el of doc.querySelectorAll(els)){
+      if(el.clientWidth&&(el.scrollWidth>el.clientWidth+2||el.getBoundingClientRect().right>w+1))problems.push([label,w,el.id||el.className||el.tagName,el.clientWidth,el.scrollWidth])
+    }
+  }
+  const widths=[320,360,375,390,430,480,600,690,691,768,900,946,1024,1071,1160,1200,1280,1366,1440,1600,1920,3278]
+  for(const w of widths) {
+    setSize(w)
+    verify('player','body,main,header,#heading,.actions,#player,#controls,#controls .row,#content,aside,.note',w)
+  }
+  doc.getElementById('browse').click()
+  for(const w of widths) {
+    setSize(w)
+    verify('gallery','dialog,#modal,.filters,#tiles,.tile',w)
+    for(const tile of doc.querySelectorAll('.tile'))if(tile.scrollHeight>tile.clientHeight+1)problems.push(['height',w,tile.clientHeight,tile.scrollHeight])
+  }
+  doc.getElementById('dismiss').click()
+  setSize($('width').value)
+  $('result').textContent=JSON.stringify(problems.slice(0,20))
+  return 'Checked '+widths.length+' viewport widths. '+problems.length+' overflows.'
+})
+report('interaction',async()=>{
+  const doc=await load('algorithms.html?practice&algorithm=red-black-insert')
+  const el=id=>doc.getElementById(id),click=id=>el(id).click()
+  click('next')
+  check(el('seek').value==='1','Step forward')
+  click('prev')
+  check(el('seek').value==='0','Step backward')
+  click('end')
+  check(el('play').textContent==='Replay','Replay')
+  click('restart')
+  click('star')
+  check(el('star').getAttribute('aria-pressed')==='true','Favorite')
+  click('edit')
+  el('values').elements.namedItem('insert').value='x'
+  el('values').requestSubmit()
+  check(el('inputError').textContent.length>0&&el('dialog').open,'Invalid input')
+  el('values').elements.namedItem('insert').value='10 20'
+  el('values').requestSubmit()
+  check(!el('dialog').open,'Accept edited input')
+  click('share')
+  check(el('url').value.includes('insert=10+20'),'Shared custom input')
+  click('dismiss')
+  click('browse')
+  el('topic').value='Sorting'
+  el('topic').dispatchEvent(new Event('change'))
+  const buttons=el('tiles').querySelectorAll('button.tile')
+  check(buttons.length===16,'Sorting gallery')
+  click('more')
+  check(el('tiles').querySelectorAll('.tile').length===lessons.filter(a=>a.category==='Sorting').length,'More')
+  el('tiles').querySelector('[data-id=quick-sort]').click()
+  click('compare')
+  click('end')
+  check(!el('second').hidden&&el('noteB').classList.contains('finished')&&el('note').classList.contains('finished'),'Comparison')
+  click('compare')
+  for(const a of lessons) {
+    el('query').value=a.id
+    el('query').dispatchEvent(new Event('input'))
+    const entry=el('results').querySelector('[data-id="'+a.id+'"]')
+    check(entry,'Missing search result for '+a.id)
+    entry.click()
+    check(el('name').textContent===a.name,'Opening '+a.id)
+    click('edit')
+    el('values').requestSubmit()
+    check(!el('dialog').open,'Input controls for '+a.id+' '+el('inputError').textContent)
+    for(const ex of el('examples').querySelectorAll('button')){
+      ex.click()
+      click('next')
+      click('end')
+      check(el('play').textContent==='Replay'&&el('image').childElementCount>0&&el('lines').querySelector('[aria-current=step]'),'Playing '+a.id)
+    }
+  }
+  click('paths')
+  el('routeList').querySelector('[data-route=ik]').click()
+  el('routeList').querySelector('[data-index="0"]').click()
+  check(el('name').textContent===byId.get('ccd').name,'Open learning path')
+  click('nextLesson')
+  check(el('name').textContent===byId.get('fabrik').name,'Next lesson')
+  click('compare')
+  const target=el('live').querySelector('[data-field=x]')
+  target.value='2.5'
+  target.dispatchEvent(new Event('input'))
+  check(el('noteB').classList.contains('finished')&&el('imageB').textContent.includes('2.5'),'Live comparison')
+  return 'Passed player checks for '+lessons.length+' lessons, presets, edits, sharing, navigation and comparison.'
+})
+report('exports',async()=>{
+  let count=0
+  async function checkImage(a){
+    const trace=runTrace(a)
+    const image=illustration(trace,null,Math.floor(trace.frames.length/2))
+    const xml=new DOMParser().parseFromString(image,'image/svg+xml')
+    check(!xml.querySelector('parsererror'),'Malformed SVG for '+a.id)
+    const png=await makePNG(image,1,'white')
+    check(png.size>1024&&png.type==='image/png','PNG for '+a.id)
+    count++
+  }
+  for(let i=0;i<lessons.length;i+=8){
+    status.textContent='Checking PNG exports. '+count+' of '+lessons.length
+    await Promise.all(lessons.slice(i,i+8).map(checkImage))
+  }
+  const a=runTrace(byId.get('quick-sort')),b=pairedTrace(a,byId.get('merge-sort'))
+  const doc=await load(null,replayHTML(a,b,1))
+  check(doc.getElementById('count').textContent.startsWith('2 /'),'Offline step number')
+  doc.getElementById('next').click()
+  check(doc.getElementById('count').textContent.startsWith('3 /'),'Offline next step')
+  await Promise.all([...doc.images].map(img=>img.decode()))
+  return 'Verified '+count+' SVG and PNG exports plus offline comparison playback.'
+})
+</script>
+</html>
