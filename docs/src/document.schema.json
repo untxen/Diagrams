@@ -197,8 +197,32 @@
           "enum": [
             "technical",
             "sketch",
-            "mono"
+            "mono",
+            "blueprint",
+            "pastel"
           ]
+        },
+        "walks": {
+          "type": "array",
+          "maxItems": 24,
+          "items": {
+            "type": "object",
+            "required": ["label", "edges"],
+            "additionalProperties": false,
+            "properties": {
+              "label": {"type": "string", "minLength": 1, "maxLength": 80},
+              "edges": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 100,
+                "items": {"type": "string", "pattern": "^[a-z][a-z0-9_-]{0,47}$"}
+              }
+            }
+          }
+        },
+        "routing": {
+          "type": "string",
+          "enum": ["curve", "straight", "orthogonal"]
         },
         "placements": {
           "type": "array",
@@ -219,6 +243,10 @@
                 "type": "integer",
                 "minimum": -100000,
                 "maximum": 100000
+              },
+              "shape": {
+                "type": "string",
+                "enum": ["auto", "hexagon", "ellipse", "rectangle", "pill"]
               },
               "pinned": {
                 "type": "boolean"

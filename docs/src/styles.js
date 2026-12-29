@@ -3,9 +3,10 @@ export function addStyles(register){
   const style=(id,...args)=>register(id,'Architecture styles',...args)
   style('hexagonal','Ports and adapters','Hexagonal architecture',
     'Reserve a seat from the web or from a test. Both adapters call the same inbound port. The core owns its contracts. Outbound adapters point back to the ports they implement.',
-    ['ports'],({add,group,lines})=>{
+    ['ports'],({doc,add,group,lines})=>{
       group('in','Driving adapters')
       group('core','Reservation core')
+      doc.view.placements.find(p=>p.id==='core').shape='hexagon'
       group('out','Driven adapters')
       add('http','gateway','Booking API',0,0,'in','HTTP adapter','Maps requests to commands')
       add('tests','component','Acceptance test',0,1.5,'in','Test adapter','Runs the same use case')

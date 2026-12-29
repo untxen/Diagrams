@@ -1,6 +1,6 @@
-import {types,links} from './model.js?v=0.3.0'
-import {lookup} from './templates.js?v=0.3.0'
-import {esc,icon,ink} from './draw.js?v=0.3.0'
+import {types,links} from './model.js?v=0.4.0'
+import {lookup,createTemplate} from './templates.js?v=0.4.0'
+import {esc,icon,ink} from './draw.js?v=0.4.0'
 
 // A trail is a walk through the live document. We never infer missing links from a template.
 const trails={
@@ -94,12 +94,20 @@ export function pathsFor(d){
   const paths=Object.hasOwn(trails,d.templateId)?trails[d.templateId]:lookup(d.templateId)?.paths||
     (d.templateId?.endsWith('-overview')?[['Follow a request','user client system result']]:[])
   const nodes=new Map(d.model.nodes.map(n=>[n.id,n]))
-  return paths.flatMap(([label,ids])=>{
+  const byId=new Map(d.model.edges.map(e=>[e.id,e]))
+  const saved=(d.view.walks||[]).flatMap(({label,edges:keys},index)=>{
+    const edges=keys.map(id=>byId.get(id))
+    if(!edges.length||edges.some(e=>!e))return []
+    const steps=[nodes.get(edges[0].source),...edges.map(e=>nodes.get(e.target))]
+    return [{label,steps,edges,custom:index}]
+  })
+  return saved.concat(paths.flatMap(([label,ids])=>{
+    if(saved.some(p=>p.label===label))return []
     const steps=ids.split(' ').map(id=>nodes.get(id))
     if(steps.some(n=>!n))return []
     const edges=steps.slice(1).map((n,i)=>d.model.edges.find(e=>e.source===steps[i].id&&e.target===n.id))
     return edges.every(Boolean)?[{label,steps,edges}]:[]
-  })
+  }))
 }
 
 const caption=e=>[e.label||links[e.type],e.protocol===e.label?'':e.protocol].filter(Boolean).join(' · ')
@@ -132,7 +140,18 @@ const row=(n,sub,number)=>`<button class="module" data-focus="${n.id}">
   <span><strong>${esc(n.label)}</strong><small>${esc(sub||n.technology||types[n.type])}</small></span>${icon('arrow',14)}</button>`
 
 // Highlighting is confined to the editor SVG. Exports and document revisions stay unchanged.
-export function createExplorer(root,world,select,openLevel,edit){
+export function missingNotes(d){
+  if(!lookup(d.templateId)||!d.model.nodes.some(n=>n.type!=='boundary'&&n.notes===undefined))return new Map()
+  const starter=createTemplate(d.templateId)
+  const references=new Map(starter.model.nodes.map(n=>[n.id,n]))
+  const missing=new Map()
+  for(const n of d.model.nodes){
+    const original=references.get(n.id)
+    if(n.type!=='boundary'&&n.notes===undefined&&original?.notes&&['type','label','technology','detail'].every(k=>n[k]===original[k]))missing.set(n.id,original.notes)
+  }
+  return missing
+}
+export function createExplorer(root,world,select,openLevel,edit,present,labFor,lab,designPath,completeNotes){
   let documentId,trail
   function update(d,selection,locked){
     if(!root)return
@@ -192,13 +211,19 @@ export function createExplorer(root,world,select,openLevel,edit){
     }else if(path&&!selection.length){
       path.edges.forEach(highlight)
       html+='<small>Guided path · '+path.steps.length+' steps</small><h2>'+esc(path.label)+'</h2>'+
-        '<p>Select a step to see its other connections.</p>'+
+        '<p>Select a step to see its other connections.</p><button class="primary" data-play>'+icon('play',15)+'Play this path</button>'+
+        '<button data-design>'+icon('text',15)+(path.custom===undefined?'Copy and edit':'Edit path')+'</button>'+
         path.steps.map((n,i)=>row(n,path.edges[i]?'→ '+caption(path.edges[i]):'End of path',i+1)).join('')
     }else{
       html+='<h2>'+esc(d.model.title)+'</h2><p>'+esc(t?.description||'Select a module to follow its connections on the canvas.')+'</p>'
+      const count=missingNotes(d).size
+      if(count)html+='<button class="border wide" data-fill-notes>'+icon('info',15)+'Add starter notes to '+count+(count===1?' module':' modules')+'</button>'
+      const tool=labFor?.(t)
+      if(tool)html+=`<button data-lab="${tool.id}" class="primary wide">${icon(tool.icon)}${tool.label}</button>`
       if(t?.levels)html+='<h3>Architecture levels</h3>'+t.levels.map((l,i)=>
         `<button class="explore-level ${l.id===t.id?'active':''}" data-level="${l.id}" aria-pressed="${l.id===t.id}"><b>L${i+1}</b>${esc(l.name)}${icon(l.id===t.id?'check':'arrow',14)}</button>`).join('')
-      if(paths.length)html+='<h3>Follow a path</h3>'+paths.map((p,i)=>
+      if(edges.length)html+='<div class="bar"><h3>Follow a path</h3><span class="fill"></span><button data-design>'+icon('plus',14)+'Design a path</button></div>'
+      if(paths.length)html+=paths.map((p,i)=>
         `<button class="journey" data-path="${i}">${icon('layout',16)}${esc(p.label)}${icon('arrow',14)}</button>`).join('')
       html+='<h3>All modules · '+nodes.filter(n=>n.type!=='boundary').length+'</h3>'
       for(const n of nodes.filter(n=>!n.parent)){
@@ -218,6 +243,10 @@ export function createExplorer(root,world,select,openLevel,edit){
     root.onclick=e=>{
       const b=e.target.closest('button')
       if(!b)return
+      if(b.hasAttribute('data-fill-notes'))return completeNotes(missingNotes(d))
+      if(b.dataset.lab)return lab(b.dataset.lab)
+      if(b.hasAttribute('data-play')&&path)return present?.([],path.label,path)
+      if(b.hasAttribute('data-design'))return designPath(path)
       if(b.hasAttribute('data-edit'))return edit(id)
       if(b.dataset.level)return b.dataset.level!==d.templateId&&openLevel(b.dataset.level)
       if(b.hasAttribute('data-all'))trail=null

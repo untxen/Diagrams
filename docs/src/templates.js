@@ -1,14 +1,25 @@
 // Original editable reference models. Sources explain patterns, not entire production estates.
-import {empty,example,node,edge,validate,check,layout} from './model.js?v=0.3.0'
-import {addStyles} from './styles.js?v=0.3.0'
-import {addApplications} from './applications.js?v=0.3.0'
-import {addPlatforms,series,addReferenceNotes} from './platforms.js?v=0.3.0'
-import {addAdvertising} from './advertising.js?v=0.3.0'
-import {addPopular} from './popular.js?v=0.3.0'
-import {addInference} from './inference.js?v=0.3.0'
-import {addCloudData} from './cloud-data.js?v=0.3.0'
-import {addCloudServices} from './cloud-services.js?v=0.3.0'
-import {addFormats} from './formats.js?v=0.3.0'
+import {empty,example,node,edge,validate,check,layout,rotateLayout,separate} from './model.js?v=0.4.0'
+import {layoutSource} from './interop-layout.js?v=0.4.0'
+import {addPatterns} from './patterns.js?v=0.4.0'
+import {addStyles} from './styles.js?v=0.4.0'
+import {addApplications} from './applications.js?v=0.4.0'
+import {addPlatforms,series,addReferenceNotes} from './platforms.js?v=0.4.0'
+import {addAdvertising} from './advertising.js?v=0.4.0'
+import {addPopular} from './popular.js?v=0.4.0'
+import {addInference} from './inference.js?v=0.4.0'
+import {addCloudData} from './cloud-data.js?v=0.4.0'
+import {addCloudServices} from './cloud-services.js?v=0.4.0'
+import {addWorkflows} from './workflows.js?v=0.4.0'
+import {addRetrievalDesigns} from './retrieval-designs.js?v=0.4.0'
+import {addRetrieval} from './retrieval.js?v=0.4.0'
+import {addHosts} from './hosts.js?v=0.4.0'
+import {addDesktop} from './desktop.js?v=0.4.0'
+import {addCloudNotes} from './cloud-notes.js?v=0.4.0'
+import {addSystemNotes} from './system-notes.js?v=0.4.0'
+import {addDesignNotes} from './design-notes.js?v=0.4.0'
+import {addFormatNotes} from './format-notes.js?v=0.4.0'
+import {addFormats} from './formats.js?v=0.4.0'
 
 const sources={
   elastic:['Elastic · Clusters, nodes and shards','https://www.elastic.co/docs/deploy-manage/distributed-architecture/clusters-nodes-shards'],
@@ -626,9 +637,14 @@ for(const t of templates.filter(t=>t.category==='Cloud')){
   t.provider=t.author==='Elasticsearch'?'Elastic':'Azure'
   t.workload=t.author==='Elasticsearch'?'Search':t.author==='Microsoft Azure'?'Compute':'Analytics'
 }
+addPatterns(register)
 const cloudSeries=addCloudServices(register)
 const formatSeries=addFormats(register)
-for(const family of [...series,...cloudSeries,...formatSeries]){
+const desktopSeries=addDesktop(register)
+addHosts(register)
+const retrievalSeries=[...addRetrieval(register),...addRetrievalDesigns(register)]
+const workflowSeries=addWorkflows(register)
+for(const family of [...series,...cloudSeries,...formatSeries,...desktopSeries,...retrievalSeries,...workflowSeries]){
   const levels=family.map(([id,name])=>({id,name}))
   levels.forEach(({id},index)=>{
     const t=lookup(id)
@@ -645,6 +661,10 @@ export function createTemplate(id){
   const d=t.build?g.doc:example(t.kind)
   d.templateId=t.id
   addReferenceNotes(d)
+  addFormatNotes(d)
+  addSystemNotes(d)
+  addCloudNotes(d)
+  addDesignNotes(d)
   return validate(d)
 }
 export function templateInfo(id){
@@ -654,24 +674,30 @@ export function templateInfo(id){
   return info
 }
 
-// Keep authored lanes and groups together. For free-form graphs, rank by connectivity.
-function transpose(p){
-  return {...p,x:Math.round(p.y*352/248),y:Math.round(p.x*248/352)}
+// Keep authored lanes and groups together. Free-form diagrams can include
+// disconnected subgraphs and boundaries with their own internal ranks.
+function arrangeFree(d){
+  const before=new Map(d.view.placements.map(p=>[p.id,p]))
+  layoutSource(d)
+  d.view.placements=d.view.placements.map(p=>{
+    const old=before.get(p.id)
+    return old?.pinned?old:old?.shape?{...p,shape:old.shape}:p
+  })
+  return separate(d)
 }
 export function orient(d,direction){
+  if(lookup(d.templateId)?.build)return rotateLayout(d,direction)
   check(['LR','TB'].includes(direction),'Unsupported layout direction')
   if(d.view.direction===direction)return d
   d.view.direction=direction
-  if(!lookup(d.templateId)?.build)return layout(d)
-  d.view.placements=d.view.placements.map(p=>p.pinned?p:transpose(p))
-  return validate(d)
+  return arrangeFree(d)
 }
 export function arrange(d){
-  if(!lookup(d.templateId)?.build)return layout(d)
+  if(!lookup(d.templateId)?.build)return arrangeFree(d)
   const original=orient(createTemplate(d.templateId),d.view.direction)
   const preset=new Map(original.view.placements.map(p=>[p.id,p]))
-  d.view.placements=d.view.placements.flatMap(p=>p.pinned?[p]:preset.has(p.id)?[preset.get(p.id)]:[])
-  return layout(d,true)
+  d.view.placements=d.view.placements.flatMap(p=>p.pinned?[p]:preset.has(p.id)?[{...p,x:preset.get(p.id).x,y:preset.get(p.id).y}]:[])
+  return separate(layout(d,true))
 }
 const aliases={
   'data-factory':'adf azure data factory etl pipelines',
@@ -698,7 +724,16 @@ const aliases={
   transformer:'transformers neural networks machine learning attention nlp',
   llama:'transformers large language models llm inference generative ai',
   mixtral:'transformers moe mixture of experts llm',
-  rag:'rag vectors search embeddings llm',
+  rag:'rag retrieval augmented generation vector databases search embeddings llm retrieval',
+  'vector-db':'vector store vector database databases similarity approximate nearest neighbor knn ann embeddings',
+  vscode:'microsoft vscode visual studio code editor plugins extensions ide',
+  'vscode-lsp':'microsoft vscode visual studio code language server',
+  'vscode-remote':'microsoft vscode visual studio code ssh remote server',
+  'vscode-extensions':'microsoft visual studio code vscode plugins extensions lifecycle extensionhost',
+  'plugin-system':'plugin system architecture extensibility extension host vscode visual studio code',
+  electron:'web wrapper embedded chromium desktop applications electron javascript',
+  tauri:'web wrapper webview rust desktop applications tauri',
+  'server-rack':'racks rackmount datacenter data center servers top of rack',
   harness:'agentic agents harness engineering codex claude coding',
   'spec-kit':'spec driven development sdd specifications speckit',
   winui:'windows desktop wpf mvvm dotnet .net',
@@ -708,15 +743,23 @@ const aliases={
   netflix:'netflix streaming cdn video on demand vod',
   factory:'iot plc opc ua mqtt industrial digital twins',
 }
-const indices=new Map()
+const indices=new Map(),headings=new Map()
 export function searchTemplates(query='',category='All'){
   const terms=query.toLowerCase().trim().split(/[^a-z0-9.]+/).filter(Boolean)
-  return templates.filter(t=>{
+  const matches=templates.filter(t=>{
     if(category!=='All'&&category!==t.category)return false
     if(!indices.has(t.id)){
       const {nodes,edges}=createTemplate(t.id).model
+      headings.set(t.id,[t.id,t.title,t.author,t.category,t.workload,aliases[t.id]].filter(Boolean).join(' ').toLowerCase().split(/[^a-z0-9.]+/))
       indices.set(t.id,[t.id,t.category,t.author,t.title,t.description,t.kind,t.provider,t.workload,aliases[t.id],...nodes.flatMap(n=>[n.label,n.technology,n.type,n.detail,n.notes]),...edges.flatMap(e=>[e.protocol,e.label])].join(' ').toLowerCase())
     }
-    return terms.every(q=>indices.get(t.id).includes(q))
+    return terms.every(q=>q==='rag'?/\brag\b/.test(indices.get(t.id)):indices.get(t.id).includes(q))
   })
+  if(!terms.length)return matches
+  const phrase=terms.join(' ')
+  const score=t=>(t.id===terms.join('-')?150:0)
+    +([t.title,t.author].some(s=>s.toLowerCase()===phrase)?90:0)
+    +terms.reduce((s,q)=>s+(headings.get(t.id).includes(q)?12:0),0)
+    +terms.reduce((s,q)=>s+(t.title.toLowerCase().includes(q)?4:0),0)
+  return matches.sort((a,b)=>score(b)-score(a))
 }

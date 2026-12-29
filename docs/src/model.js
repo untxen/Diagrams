@@ -9,6 +9,25 @@ export const types = {
 }
 export const links = {flow:'Flow', uses:'Usage', data:'Data', event:'Event', command:'Command'}
 export const W=184, H=94
+export const themes={technical:'Technical',sketch:'Sketch',mono:'Monochrome',blueprint:'Blueprint',pastel:'Pastel'}
+export const shapes={auto:'By node type',hexagon:'Hexagon',ellipse:'Ellipse',rectangle:'Rectangle',pill:'Capsule'}
+export const routes={curve:'Curved',orthogonal:'Elbow',straight:'Direct'}
+export function wrap(s,max){
+  const out=[]
+  let t=s.trim()
+  while(t.length>max){
+    const space=t.lastIndexOf(' ',max), i=space>max/2?space:max
+    out.push(t.slice(0,i)); t=t.slice(i).trim()
+  }
+  return [...out,t]
+}
+export const details=n=>n.detail?wrap(n.detail,23):[]
+export function height(n){
+  const head=n.type==='person'?(n.technology&&n.technology!=='Person'?118:100):
+    ({decision:114,store:108,bucket:108,twin:104,scada:100,queue:100})[n.type]||H
+  const code=['class','interface','enum'].includes(n.type)
+  return head+(wrap(n.label,18).length-1)*19+Math.max(0,details(n).length-(code?1:0))*16
+}
 export const uid=(prefix='n')=>prefix+crypto.randomUUID().slice(0,10)
 export const node=(type,label,id=uid())=>({id,type,label,detail:'',technology:'',parent:''})
 export const edge=(source,target,label='',type='data',id=uid('e'))=>({id,source,target,type,label,protocol:''})
@@ -23,13 +42,33 @@ const shape=(o,keys)=>o&&typeof o==='object'&&!Array.isArray(o)&&Object.keys(o).
 const list=(x,n)=>Array.isArray(x)&&x.length<=n
 const has=(o,k)=>typeof k==='string'&&Object.hasOwn(o,k)
 const match=(n,items)=>items.find(i=>i.id===n)
+// A custom path is an ordered walk over specific connections. Keeping edge
+// IDs distinguishes two messages sent between the same pair of modules.
+function follows(walk,edges){
+  let last
+  for(const id of walk.edges){
+    const edge=edges.get(id)
+    if(!edge||last&&edge.source!==last)return false
+    last=edge.target
+  }
+  return !!last
+}
+export function keepConnectedWalks(d){
+  if(d.view.walks){
+    const edges=new Map(d.model.edges.map(e=>[e.id,e]))
+    const valid=d.view.walks.filter(w=>follows(w,edges))
+    if(valid.length)d.view.walks=valid
+    else delete d.view.walks
+  }
+  return d
+}
 export function validate(d,view=true){
   const tagged=d!=null&&Object.hasOwn(d,'templateId')
   check(shape(d,'schemaVersion id revision model view'+(tagged?' templateId':''))&&(!tagged||ident(d.templateId))&&d.schemaVersion==='1.0'&&ident(d.id)&&Number.isSafeInteger(d.revision)&&d.revision>=0,'Unsupported file or version')
   const m=d.model,v=d.view
   check(shape(m,'kind title nodes edges')&&str(m.title,100,1)&&has(kinds,m.kind),'Check the diagram title and type')
   check(list(m.nodes,200)&&list(m.edges,400),'A diagram can contain up to 200 nodes and 400 connections')
-  check(shape(v,'theme direction placements')&&['technical','sketch','mono'].includes(v.theme)&&['LR','TB'].includes(v.direction),'Unsupported view')
+  check(shape(v,'theme direction placements'+(v&&Object.hasOwn(v,'routing')?' routing':'')+(v&&Object.hasOwn(v,'walks')?' walks':''))&&has(themes,v.theme)&&(!Object.hasOwn(v,'routing')||has(routes,v.routing))&&['LR','TB'].includes(v.direction),'Unsupported view')
   const all=[...m.nodes,...m.edges].map(n=>n?.id)
   check(all.every(ident)&&new Set(all).size===all.length,'Duplicate or invalid ID')
   for(const n of m.nodes){
@@ -45,10 +84,20 @@ export function validate(d,view=true){
     const key=JSON.stringify([e.source,e.target,e.type,e.label,e.protocol])
     check(!seen.has(key),'This connection already exists');seen.add(key)
   }
+  if(Object.hasOwn(v,'walks')){
+    check(list(v.walks,24),'Save up to 24 paths on a diagram.')
+    const edges=new Map(m.edges.map(e=>[e.id,e])),names=new Set()
+    for(const w of v.walks){
+      check(shape(w,'label edges')&&str(w.label,80,1)&&list(w.edges,100)&&w.edges.every(ident)&&follows(w,edges),'Each saved path needs a name and a connected sequence of 1–100 arrows.')
+      const key=w.label.trim().toLowerCase()
+      check(!names.has(key),'This path name is already in use.')
+      names.add(key)
+    }
+  }
   if(view){
     const p=v.placements
     check(list(p,200)&&p.length===m.nodes.length&&new Set(p.map(n=>n.id)).size===p.length,'Missing node positions')
-    for(const n of p)check(shape(n,'id x y pinned')&&match(n.id,m.nodes)&&typeof n.pinned==='boolean'&&[n.x,n.y].every(x=>Number.isInteger(x)&&Math.abs(x)<=100000),'Invalid position')
+    for(const n of p)check(shape(n,'id x y pinned'+(n&&Object.hasOwn(n,'shape')?' shape':''))&&(!Object.hasOwn(n,'shape')||has(shapes,n.shape))&&match(n.id,m.nodes)&&typeof n.pinned==='boolean'&&[n.x,n.y].every(x=>Number.isInteger(x)&&Math.abs(x)<=100000),'Invalid position')
   }
   return d
 }
@@ -56,6 +105,35 @@ export function free(placements,x=0,y=0){
   x=Math.round(x);y=Math.round(y)
   while(placements.some(p=>Math.abs(p.x-x)<W+24&&Math.abs(p.y-y)<H+28))y+=H+46
   return {x,y}
+}
+// Preserve authored positions, resolving collisions against fixed items first.
+// Boundaries take their shape from their children and must not repel them.
+export function separate(d,fixed=new Set()){
+  const nodes=new Map(d.model.nodes.map(n=>[n.id,n]))
+  const occupied=[],horizontal=d.view.direction==='LR'
+  const locked=p=>p.pinned||fixed.has(p.id)
+  const positions=d.view.placements.filter(p=>nodes.get(p.id)?.type!=='boundary')
+  for(const p of positions.sort((a,b)=>Number(locked(b))-Number(locked(a)))){
+    const h=height(nodes.get(p.id))
+    const blocked=(x,y)=>occupied.some(q=>Math.abs(x-q.x)<W+12&&y+h+12>q.y&&q.y+q.h+12>y)
+    if(!locked(p)&&blocked(p.x,p.y)){
+      const coords=occupied.flatMap(q=>horizontal?[q.y+q.h+32,q.y-h-32]:[q.x+W+36,q.x-W-36])
+      const axis=horizontal?'y':'x'
+      const move=coords.sort((a,b)=>Math.abs(p[axis]-a)-Math.abs(p[axis]-b))
+        .find(v=>Math.abs(v)<=100000&&!blocked(horizontal?p.x:v,horizontal?v:p.y))
+      check(move!==undefined,'Move this group closer to the center of the canvas.')
+      p[axis]=move
+    }
+    occupied.push({...p,h})
+  }
+  return validate(d)
+}
+export function rotateLayout(d,direction){
+  check(['LR','TB'].includes(direction),'Unsupported layout direction')
+  if(d.view.direction===direction)return d
+  d.view.direction=direction
+  d.view.placements=d.view.placements.map(p=>p.pinned?p:{...p,x:Math.round(p.y*352/248),y:Math.round(p.x*248/352)})
+  return separate(d)
 }
 // Stable ranks even for cyclic graphs. Only newly added nodes are placed in incremental mode.
 export function layout(d,incremental=false){
@@ -85,10 +163,11 @@ export function layout(d,incremental=false){
       if(e){const a=match(e.source,result);x=a.x+(lr?column:0); y=a.y+(lr?0:pitch+24)}
     }
     if(rich)while(result.some(p=>Math.abs(p.x-x)<W+24&&Math.abs(p.y-y)<205))y+=pitch
-    result.push({id,...free(result,x,y),pinned:false})
+    const custom=match(id,prev)?.shape
+    result.push({id,...free(result,x,y),pinned:false,...(custom?{shape:custom}:{})})
   }
   v.placements=result
-  return validate(d)
+  return separate(d,incremental?new Set(prev.map(p=>p.id)):new Set())
 }
 function update(items,put,remove){
   check(remove.every(id=>match(id,items)),'The item you want to delete no longer exists')
@@ -130,14 +209,22 @@ export function propose(base,p,selection=[]){
     return next
   }),p.removeNodes)
   m.edges=update(m.edges,p.putEdges,p.removeEdges)
-  m.title=p.title;m.kind=p.kind;next.view.direction=p.direction
+  keepConnectedWalks(next)
+  m.title=p.title;m.kind=p.kind
+  const rotate=next.view.direction!==p.direction&&base.model.nodes.length
+  if(!rotate)next.view.direction=p.direction
   layout(next,!!base.model.nodes.length)
+  if(rotate)rotateLayout(next,p.direction)
   return {next,assumptions:p.assumptions}
 }
 export function changes(a,b){
   const before=[...a.model.nodes,...a.model.edges], after=[...b.model.nodes,...b.model.edges]
   const added=after.filter(n=>!match(n.id,before)),removed=before.filter(n=>!match(n.id,after))
-  const modified=after.filter(n=>match(n.id,before)&&JSON.stringify(n)!==JSON.stringify(match(n.id,before)))
+  // Node and edge records contain only primitive values. JSON key order is irrelevant.
+  const modified=after.filter(n=>{
+    const old=match(n.id,before)
+    return old&&(Object.keys(old).length!==Object.keys(n).length||Object.keys(n).some(k=>n[k]!==old[k]))
+  })
   return {added,removed,modified}
 }
 export function example(kind='ot'){
