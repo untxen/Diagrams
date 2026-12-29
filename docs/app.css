@@ -87,6 +87,8 @@ aside{width:clamp(320px,26vw,392px);border-left:1px solid var(--line);background
 #explore .module small{font-weight:400;margin:1px 0 0}
 #explore .module>svg,#explore .journey>svg:last-child,#explore .explore-level>svg{margin-left:auto;color:#8390aa}
 #explore .journey{margin:8px 0;border:1px solid #dcdff0;color:#4940b5;font-size:13px;min-height:41px;padding:10px}
+#explore a.journey{border-radius:8px;text-decoration:none}
+#explore a.journey:hover{border-color:#afa5f9;background:#f8f6ff}
 #explore .explore-level b{font-size:11px;color:#6257c8}
 .notes{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;line-height:1.65;color:#38496a;background:#f6f7fc;padding:13px;border-radius:10px;margin:12px 0}
 #stage .dim{opacity:.17}
