@@ -1,8 +1,8 @@
-import {empty,types,kinds,links,node,edge,layout,free,chain,extend,propose,changes,example,validate,check,uid,W,H} from './model.js'
+import {empty,types,kinds,links,node,edge,free,chain,extend,propose,changes,example,validate,check,uid,W,H} from './model.js'
 import {icon,esc,vector,scene,bounds,geometry} from './draw.js'
 import {bridge} from './bridge.js'
 import {libraryUI} from './library.js'
-import {lookup,createTemplate,searchTemplates} from './templates.js'
+import {lookup,createTemplate,searchTemplates,orient,arrange} from './templates.js'
 const $=id=>document.getElementById(id)
 const qa=s=>[...document.querySelectorAll(s)]
 const one=s=>document.querySelector(s)
@@ -169,8 +169,13 @@ on('new',()=>form('New diagram',field('Name','title','Untitled',100)+`<label>Typ
 const gallery=libraryUI({dialog,content:$('content'),show,openDocument,restore,readLibrary})
 on('gallery',gallery.browse)
 on('undo',()=>historyMove(previous,following));on('redo',()=>historyMove(following,previous))
-on('direction',()=>{modify(d=>{d.view.direction=d.view.direction==='LR'?'TB':'LR';layout(d)});fit()})
-on('layout',()=>{modify(layout);fit()})
+for(const [id,direction] of [['horizontal','LR'],['vertical','TB']]){
+  on(id,guard(()=>{
+    if(current.view.direction!==direction)modify(d=>orient(d,direction))
+    fit()
+  }))
+}
+on('layout',guard(()=>{modify(arrange);fit()}))
 function transform(){
   $('world').setAttribute('transform',`translate(${view.x},${view.y}) scale(${view.k})`)
   $('percent').textContent=Math.round(100*view.k)+'%'
@@ -200,7 +205,8 @@ function render(){
   if(!locked)showIdeas()
   $('name').textContent=m.title;document.title=m.title+' · Diagrams'
   $('counts').textContent=`${kinds[m.kind]}  ·  ${m.nodes.filter(n=>n.type!=='boundary').length} nodes  ·  ${m.edges.length} connections`
-  $('direction').textContent=d.view.direction==='LR'?'L → R':'T ↓ B'
+  $('horizontal').setAttribute('aria-pressed',String(d.view.direction==='LR'))
+  $('vertical').setAttribute('aria-pressed',String(d.view.direction==='TB'))
   $('world').innerHTML=scene(d,locked?review.marked:selection,true)
   $('welcome').hidden=!!m.nodes.length||locked
   $('undo').disabled=!previous.length||locked;$('redo').disabled=!following.length||locked

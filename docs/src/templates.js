@@ -1,5 +1,5 @@
 // Original editable reference models. Sources explain patterns, not entire production estates.
-import {empty,example,node,edge,validate,check} from './model.js'
+import {empty,example,node,edge,validate,check,layout} from './model.js'
 
 const sources={
   video:['YouTube · Video infrastructure','https://blog.youtube/inside-youtube/new-era-video-infrastructure/'],
@@ -448,12 +448,12 @@ register('factory','Industrial','Digital twin','Connected factory',
     add('scada','scada','Plant SCADA',3,0,'edge','Supervision')
     add('history','store','Historian',3,2,'edge','Time series')
     add('ingest','queue','Ingestion',4,1,'cloud','Event stream')
-    add('rules','service','Rule engine',4,0,'cloud','Alerts')
+    add('rules','service','Rule engine',4,-.78,'cloud','Alerts')
     add('archive','store','Data lake',4,2,'cloud','Object storage')
-    add('registry','store','Asset registry',5,.32,'cloud','Asset metadata')
+    add('registry','store','Asset registry',5,0,'cloud','Asset metadata')
     add('twin','twin','Twin runtime',5,1,'cloud','State projection')
     add('train','service','Model training',5,2,'cloud','Batch analytics')
-    add('alerts','service','Notifications',6,0,'apps','Alerting')
+    add('alerts','service','Notifications',6,-.78,'apps','Alerting')
     add('scene','client','3D scene',6,1,'apps','Plant viewer')
     add('score','service','Fault prediction',6,2,'apps','Inference')
     add('person','person','Plant engineer',7,1)
@@ -463,6 +463,108 @@ register('factory','Industrial','Digital twin','Connected factory',
       ['twin','scene','Current state'],['score','scene','Predictions'],['rules','alerts','Alarms','event'],
       ['alerts','person','Notifies'],['person','scene','Inspects','uses'])
   },'ot')
+
+// Concrete programming examples. The role and API of each participant remain editable.
+function pattern(family,title,description,nodes,edges){
+  const id=title.toLowerCase().replaceAll(' ','-')
+  register(id,'Design patterns',family,title,description,[],({add,lines})=>{
+    for(const [key,name,role,signature,x,y,type='class'] of nodes)
+      add(key,type,name,x,y,'',role,signature)
+    lines(...edges.map(([a,b,label])=>[a,b,label,'uses']))
+  })
+}
+pattern('Creational','Factory Method','A logistics workflow requests a transport through a factory method. Each subclass chooses the vehicle.',[
+  ['creator','Logistics','Creator','createTransport()',0,1],
+  ['road','RoadLogistics','Concrete creator','new Truck()',1,0],
+  ['sea','SeaLogistics','Concrete creator','new Ship()',1,2],
+  ['truck','Truck','Product','deliver()',2,0],
+  ['ship','Ship','Product','deliver()',2,2],
+  ['transport','Transport','Product contract','deliver()',3,1,'interface']
+],[['road','creator','Extends'],['sea','creator','Extends'],['road','truck','Creates'],['sea','ship','Creates'],['truck','transport','Implements'],['ship','transport','Implements']])
+pattern('Creational','Abstract Factory','Choose one UI factory to create a matching family of buttons and dialogs for the target operating system.',[
+  ['editor','Editor','Client','render()',0,1],
+  ['factory','WidgetFactory','Factory','button() · dialog()',1,1,'interface'],
+  ['mac','MacFactory','Concrete factory','button() · dialog()',2,0],
+  ['win','WindowsFactory','Concrete factory','button() · dialog()',2,2],
+  ['mb','MacButton','Button','click()',3,-.4],
+  ['md','MacDialog','Dialog','open()',3,.4],
+  ['wb','WindowsButton','Button','click()',3,1.6],
+  ['wd','WindowsDialog','Dialog','open()',3,2.4]
+],[['editor','factory','Uses'],['mac','factory','Implements'],['win','factory','Implements'],['mac','mb','Creates'],['mac','md','Creates'],['win','wb','Creates'],['win','wd','Creates']])
+pattern('Creational','Builder','Reuse an export recipe while changing the representation of the generated report.',[
+  ['director','ReportDirector','Director','buildMonthly()',0,1],
+  ['builder','ReportBuilder','Builder','title() · rows() · end()',1,1,'interface'],
+  ['html','HtmlBuilder','Concrete builder','getPage()',2,.4],
+  ['pdf','PdfBuilder','Concrete builder','getDocument()',2,1.6],
+  ['page','HtmlPage','Product','render()',3,.4],
+  ['doc','PdfDocument','Product','save()',3,1.6]
+],[['director','builder','Orders steps'],['html','builder','Implements'],['pdf','builder','Implements'],['html','page','Builds'],['pdf','doc','Builds']])
+pattern('Structural','Adapter','Translate a standard payment request into the format required by an existing billing client.',[
+  ['cart','Checkout','Client','pay(order)',0,0],
+  ['port','Payments','Target','charge(money)',1,0,'interface'],
+  ['adapter','LegacyAdapter','Adapter','charge(money)',2,0],
+  ['sdk','LegacyBilling','Adaptee','payCents(int)',3,0]
+],[['cart','port','Calls'],['adapter','port','Implements'],['adapter','sdk','Converts cents']])
+pattern('Structural','Decorator','Add retry and tracing behavior by wrapping a sender behind the same contract.',[
+  ['client','Notifier','Client','notify()',0,0],
+  ['sender','Sender','Component','send(message)',1,0,'interface'],
+  ['base','EmailSender','Base component','send(message)',2,0],
+  ['wrap','SenderDecorator','Wrapper','inner.send(message)',1,1],
+  ['retry','RetrySender','Decorator','retryOnFailure()',0,2],
+  ['trace','TracedSender','Decorator','recordDuration()',2,2]
+],[['client','sender','Uses'],['base','sender','Implements'],['wrap','sender','Implements & wraps'],['retry','wrap','Extends'],['trace','wrap','Extends']])
+pattern('Structural','Facade','Expose one checkout operation over three specialized subsystems.',[
+  ['client','WebStore','Client','buy(cart)',0,1],
+  ['facade','OrderFacade','Facade','placeOrder(cart)',1,1],
+  ['stock','Inventory','Subsystem','reserve(items)',2,0],
+  ['payment','Payments','Subsystem','authorize(total)',2,1],
+  ['delivery','Shipping','Subsystem','schedule(order)',2,2]
+],[['client','facade','Calls'],['facade','stock','1 · Reserves'],['facade','payment','2 · Charges'],['facade','delivery','3 · Ships']])
+pattern('Structural','Proxy','Keep catalog access behind one interface. The proxy checks a cache and delegates misses to the real catalog.',[
+  ['client','ProductPage','Client','show(sku)',0,0],
+  ['port','Catalog','Subject','get(sku)',1,0,'interface'],
+  ['proxy','CachedCatalog','Proxy','get(sku)',2,0],
+  ['real','RemoteCatalog','Real subject','get(sku)',1,1],
+  ['cache','Product cache','Redis','TTL per item',3,0,'store']
+],[['client','port','Uses'],['proxy','port','Implements'],['real','port','Implements'],['proxy','real','Cache miss'],['proxy','cache','Looks up']])
+pattern('Behavioral','Observer','Publish stock changes to independent subscribers without coupling the catalog to delivery channels.',[
+  ['subject','StockTracker','Publisher','subscribe() · notify()',0,1],
+  ['observer','StockObserver','Subscriber','onChange(item)',1,1,'interface'],
+  ['alert','EmailAlert','Observer','onChange(item)',2,0],
+  ['cart','CartBadge','Observer','onChange(item)',2,1],
+  ['audit','AuditLog','Observer','onChange(item)',2,2]
+],[['subject','observer','Notifies 0..*'],['alert','observer','Implements'],['cart','observer','Implements'],['audit','observer','Implements']])
+pattern('Behavioral','Strategy','Select a fare rule for a trip at runtime. The checkout service delegates price calculation to the chosen strategy.',[
+  ['client','RideBooking','Client','quote(trip)',0,1],
+  ['context','FareCalculator','Context','calculate(trip)',1,1],
+  ['rule','FareRule','Strategy','price(trip)',2,1,'interface'],
+  ['flat','FlatFare','Strategy','price(trip)',3,0],
+  ['meter','MeteredFare','Strategy','price(trip)',3,1],
+  ['peak','PeakFare','Strategy','price(trip)',3,2]
+],[['client','context','Requests'],['context','rule','Delegates'],['flat','rule','Implements'],['meter','rule','Implements'],['peak','rule','Implements']])
+pattern('Behavioral','Command','Represent editor actions as reversible objects. A command stack manages execution and undo.',[
+  ['toolbar','Toolbar','Invoker','run(command)',0,0],
+  ['history','CommandStack','History','push() · undo()',1,0],
+  ['command','EditCommand','Contract','execute() · undo()',2,0,'interface'],
+  ['move','MoveNode','Command','execute() · undo()',3,-.55],
+  ['rename','RenameNode','Command','execute() · undo()',3,.55],
+  ['canvas','Diagram','Receiver','move() · rename()',4,0]
+],[['toolbar','history','Submits'],['history','command','Runs'],['move','command','Implements'],['rename','command','Implements'],['move','canvas','Moves'],['rename','canvas','Renames']])
+pattern('Behavioral','State','Delegate player controls to a current state object. Each state handles the same action differently.',[
+  ['context','Player','Context','pressPlay()',0,1],
+  ['state','PlaybackState','State','toggle(player)',1,1,'interface'],
+  ['stopped','Stopped','State','Start playback',2,0],
+  ['playing','Playing','State','Pause playback',2,1],
+  ['paused','Paused','State','Resume playback',2,2]
+],[['context','state','Delegates'],['stopped','state','Implements'],['playing','state','Implements'],['paused','state','Implements']])
+pattern('Behavioral','Chain of Responsibility','Pass a request between handlers. Each one can stop processing or forward the request to its successor.',[
+  ['entry','Application','Client','dispatch(request)',0,1],
+  ['contract','Handler','Contract','handle(request)',1,0,'interface'],
+  ['check','Validation','Handler','Check inputs',1,1],
+  ['quota','Quota','Handler','Check allowance',2,1],
+  ['run','Action','Handler','Run operation',3,1]
+],[['entry','check','Starts'],['check','contract','Implements'],['check','quota','Next'],['quota','run','Next']])
+
 
 for(const [id,title,kind] of [['plant','Plant telemetry','ot'],['flow','Order validation','flow'],['web','Web platform','architecture']]){
   register(id,'Basics','Quick start',title,'A small editable example to try the canvas tools.',[],null,kind)
@@ -480,8 +582,28 @@ export function createTemplate(id){
 export function templateInfo(id){
   const t=lookup(id)
   if(!t)return null
-  const {build,index,...info}=t
+  const {build,...info}=t
   return info
+}
+
+// Keep authored lanes and groups together. For free-form graphs, rank by connectivity.
+function transpose(p){
+  return {...p,x:Math.round(p.y*352/248),y:Math.round(p.x*248/352)}
+}
+export function orient(d,direction){
+  check(['LR','TB'].includes(direction),'Unsupported layout direction')
+  if(d.view.direction===direction)return d
+  d.view.direction=direction
+  if(!lookup(d.templateId)?.build)return layout(d)
+  d.view.placements=d.view.placements.map(p=>p.pinned?p:transpose(p))
+  return validate(d)
+}
+export function arrange(d){
+  if(!lookup(d.templateId)?.build)return layout(d)
+  const original=orient(createTemplate(d.templateId),d.view.direction)
+  const preset=new Map(original.view.placements.map(p=>[p.id,p]))
+  d.view.placements=d.view.placements.flatMap(p=>p.pinned?[p]:preset.has(p.id)?[preset.get(p.id)]:[])
+  return layout(d,true)
 }
 const aliases={
   transformer:'transformers neural networks machine learning attention nlp',

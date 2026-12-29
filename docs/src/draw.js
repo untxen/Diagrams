@@ -31,6 +31,8 @@ const paths={
   file:'M5 2h10l4 4v16H5zM14 2v6h5M9 12h6M9 16h5'
 }
 Object.assign(paths,{
+  horizontal:'M2 7h5v10H2zM17 7h5v10h-5zM9 12h6m-3-3 3 3-3 3',
+  vertical:'M7 2h10v5H7zM7 17h10v5H7zM12 9v6m-3-3 3 3 3-3',
   component:'M7 3h14v18H7v-4m0-4v-2m0-4V3M3 7h8v4H3zm0 6h8v4H3z',
   class:'M3 3h18v18H3zM3 9h18M3 15h18',
   interface:'M3 4v16m0-8h8m10 0a5 5 0 1 1-10 0 5 5 0 1 1 10 0',
@@ -59,15 +61,34 @@ const fitText=(s,size,width)=>{
   const estimate=[...s].reduce((w,ch)=>w+(/[il.,'!| ]/.test(ch)?.31:/[mwMW@]/.test(ch)?.94:/[A-Z0-9]/.test(ch)?.71:/[a-z]/.test(ch)?.58:1),0)*size
   return estimate>width?`textLength="${width}" lengthAdjust="spacingAndGlyphs"`:''
 }
-export const height=n=>H+Math.max(0,wrap(n.label,18).length-1)*19+details(n).length*16
+export function height(n){
+  const head=n.type==='person'?(n.technology&&n.technology!=='Person'?118:100):
+    ({decision:114,store:108,twin:104,scada:100,queue:100})[n.type]||H
+  const code=['class','interface','enum'].includes(n.type)
+  return head+(wrap(n.label,18).length-1)*19+Math.max(0,details(n).length-(code?1:0))*16
+}
 export function geometry(d){
   const pos=new Map(d.view.placements.map(p=>[p.id,p]))
-  const boxes=new Map(d.model.nodes.map(n=>[n.id,{...pos.get(n.id),w:W,h:height(n)}]))
+  const boxes=new Map(d.model.nodes.map(n=>[n.id,{...pos.get(n.id),w:W,h:height(n),type:n.type}]))
   for(const n of d.model.nodes.filter(n=>n.type==='boundary')){
     const children=d.model.nodes.filter(m=>m.parent===n.id)
     if(children.length){
       const b=bounds(children.map(c=>boxes.get(c.id)),27)
-      boxes.set(n.id,{...b,y:b.y-23,h:b.h+23})
+      const box={...b,y:b.y-23,h:b.h+23,id:n.id,type:n.type}
+      // Leave space for connectors entering the top of a group.
+      const blocked=[]
+      for(const e of d.model.edges){
+        const a=boxes.get(e.source),z=boxes.get(e.target)
+        const [upper,lower]=a.y<z.y?[a,z]:[z,a]
+        if(upper.y+upper.h>box.y+30||lower.y<box.y+30)continue
+        if(d.view.direction==='LR'&&Math.abs(z.x-a.x)>W+5)continue
+        const x=lower.x+W/2-box.x
+        if(x>0&&x<box.w)blocked.push(x)
+      }
+      const stops=[0,...blocked.sort((a,b)=>a-b),box.w]
+      const slots=stops.slice(1).map((right,i)=>({x:stops[i]+15,w:right-stops[i]-30}))
+      const slot=slots.find(s=>s.w>=n.label.length*8.6)||slots.sort((a,b)=>b.w-a.w)[0]
+      boxes.set(n.id,{...box,headerX:slot.x,headerW:Math.max(1,slot.w)})
     }
   }
   return boxes
@@ -78,30 +99,149 @@ export function bounds(boxes,pad=30){
   const x=Math.min(...b.map(n=>n.x))-pad,y=Math.min(...b.map(n=>n.y))-pad
   return {x,y,w:Math.max(...b.map(n=>n.x+n.w))+pad-x,h:Math.max(...b.map(n=>n.y+n.h))+pad-y}
 }
+export function silhouette(type,h,c,outline,sw=1.6){
+  const stroke=`stroke="${outline}" stroke-width="${sw}" stroke-linejoin="round"`
+  const tint=(opacity=.09)=>`fill="${c}" fill-opacity="${opacity}"`
+  const rect=(x,y,w,height,r=0,paint='fill="white"')=>`<rect x="${x}" y="${y}" width="${w}" height="${height}" rx="${r}" ${paint} ${stroke}/>`
+  const path=(d,paint='fill="white"')=>`<path d="${d}" ${paint} ${stroke}/>`
+  const line=d=>`<path d="${d}" fill="none" stroke="${c}" stroke-opacity=".55" stroke-width="1.5" stroke-linecap="round"/>`
+  const bg=(d,o)=>path(d)+`<path d="${d}" ${tint(o)}/>`
+  switch(type){
+    case 'person':
+      return `<circle cx="92" cy="17" r="16" fill="${c}" ${stroke}/>`+
+        path('M55 60Q55 36 80 36Q92 43 104 36Q129 36 129 60Q92 67 55 60Z',`fill="${c}"`)+
+        `<path d="M75 41Q92 51 109 41" fill="none" stroke="white" stroke-opacity=".55" stroke-width="2"/>`
+    case 'store':
+      return bg(`M1 14C1 -4 183 -4 183 14V${h-14}C183 ${h+4} 1 ${h+4} 1 ${h-14}Z`,.05)+
+        `<ellipse cx="92" cy="14" rx="91" ry="13" fill="white" ${stroke}/><ellipse cx="92" cy="14" rx="91" ry="13" ${tint(.15)}/>`
+    case 'gateway':
+      return bg(`M24 0H160L184 ${h/2}L160 ${h}H24L0 ${h/2}Z`,.075)
+    case 'decision':
+      return bg(`M92 0L184 ${h/2}L92 ${h}L0 ${h/2}Z`,.11)
+    case 'start': case 'end':
+      return rect(0,0,W,h,Math.min(47,h/2))+`<rect width="184" height="${h}" rx="47" ${tint(.09)}/>`
+    case 'note':
+      return path(`M0 0H157L184 27V${h}H0Z`,'fill="#fff8d5"')+path('M157 0V27H184Z','fill="#f7dc86"')
+    case 'queue':
+      return rect(16,0,168,h-14,10)+rect(8,7,168,h-14,10)+rect(0,14,168,h-14,10)+
+        `<path d="M2 23L84 54L166 23" ${tint(.12)} stroke="${c}" stroke-opacity=".35" stroke-width="1.5"/>`
+    case 'broker':
+      return bg(`M16 0H168L184 16V${h-16}L168 ${h}H16L0 ${h-16}V16Z`,.065)
+    case 'client':
+      return rect(0,0,W,h,9)+`<path d="M0 20V9Q0 0 9 0H175Q184 0 184 9V20Z" ${tint(.13)}/>`+
+        line('M0 20H184')+[12,22,32].map(x=>`<circle cx="${x}" cy="10" r="2.6" fill="${c}" opacity=".72"/>`).join('')
+    case 'controller':
+      return rect(0,0,W,h,6)+`<rect width="184" height="24" rx="5" fill="${c}"/><rect y="17" width="184" height="7" fill="${c}"/>`+
+        [13,23,33].map(x=>`<circle cx="${x}" cy="12" r="2.8" fill="#e1fff6"/>`).join('')+
+        `<path d="M140 8v8m7-8v8m7-8v8m7-8v8m7-8v8" stroke="white" opacity=".8" stroke-width="3"/>`+
+        line(`M12 30V${h-8}M172 30V${h-8}`)
+    case 'scada':
+      return path(`M74 ${h-16}H110L116 ${h-3}H68Z`, `fill="${c}"`)+
+        rect(0,0,W,h-15,9)+line(`M58 ${h-2}H126`)+
+        `<path d="M65 19h12l6-8 9 16 6-12 5 4h16" fill="none" stroke="${c}" stroke-width="2.5" stroke-linejoin="round"/>`
+    case 'twin':
+      return bg(`M0 18L92 0L184 18V${h-17}L92 ${h}L0 ${h-17}Z`,.08)+
+        `<path d="M0 18L92 0L184 18L92 34Z" ${tint(.17)}/>`+line(`M0 18L92 34L184 18M92 ${h-9}V${h}`)
+    case 'component':
+      return rect(10,0,W-10,h,7)+rect(0,18,21,14,2,'fill="#e1f4f3"')+rect(0,42,21,14,2,'fill="#e1f4f3"')
+    case 'class': case 'interface': case 'enum':
+      return rect(0,0,W,h,3)+`<rect width="184" height="27" ${tint(.12)}/>`+
+        line(`M0 27H184M0 ${h-30}H184`)
+    case 'external':
+      return `<rect width="184" height="${h}" rx="17" fill="#f3f5f8" stroke="${outline}" stroke-width="${sw}" stroke-dasharray="6 4"/>`
+    case 'system':
+      return rect(0,0,W,h,15,`fill="${c}"`)
+    case 'device':
+      return rect(10,0,W-20,h,18)+rect(0,h/2-12,10,24,2)+rect(174,h/2-12,10,24,2)+
+        line('M73 11H111')
+    default:
+      return rect(0,0,W,h,13)
+  }
+}
 function drawNode(n,p,selected,mono,edit){
-  const c=ink(n.type,mono), outline=selected?'#6555e8':mono?'#8994a1':'#cbd5e1'
+  const c=ink(n.type,mono), outline=selected?'#6555e8':mono?'#7b8698':c
   const start=`<g transform="translate(${p.x} ${p.y})" ${edit?`data-id="${n.id}" tabindex="0" role="button" aria-label="${esc(n.label)}"`:''}><title>${esc([n.label,n.detail,n.technology].filter(Boolean).join(' · '))}</title>`
-  if(n.type==='boundary')return start+`<rect width="${p.w}" height="${p.h}" fill="#eef2fc" fill-opacity=".8" rx="14" stroke="${selected?outline:'#a1b0cc'}" stroke-dasharray="6 4"/><text x="15" y="26" font-size="15" font-weight="600" fill="#435579" ${fitText(n.label,15,p.w-30)}>${esc(n.label)}</text></g>`
-  const lines=wrap(n.label,18), caption=n.technology||types[n.type]
+  if(n.type==='boundary')return start+`<rect width="${p.w}" height="${p.h}" fill="#eef2fc" fill-opacity=".8" rx="14" stroke="${selected?outline:'#a1b0cc'}" stroke-dasharray="6 4"/><text x="${p.headerX??15}" y="26" font-size="15" font-weight="600" fill="#435579" ${fitText(n.label,15,p.headerW??p.w-30)}>${esc(n.label)}</text></g>`
+  const lines=wrap(n.label,18),caption=n.technology||types[n.type]
   const subtitle=caption.length>21?caption.slice(0,20)+'…':caption
-  return start+`
-  <rect x="0" y="3" width="${p.w}" height="${p.h}" fill="#1e375c" opacity=".055" rx="14"/>
-  <rect width="${p.w}" height="${p.h}" rx="14" fill="${n.type==='note'?'#fffae2':'white'}" stroke="${outline}" stroke-width="${selected?2.8:1.5}"/>
-  <rect x="14" y="12" width="34" height="34" rx="10" fill="${c}" fill-opacity=".1"/>
-  <g transform="translate(20 18) scale(.91)" color="${c}">${lineIcon(n.type)}</g>
-  <text x="57" y="34" font-size="13" fill="${c}" font-weight="600" ${fitText(subtitle,13,113)}>${esc(subtitle)}</text>
-  ${lines.map((l,i)=>`<text x="15" y="${74+19*i}" font-size="${l.length>15?15:17}" font-weight="bold" fill="#182339" ${fitText(l,17,154)}>${esc(l)}</text>`).join('')}
-  ${details(n).map((l,i)=>`<text x="15" y="${93+(lines.length-1)*19+i*16}" font-size="12.5" fill="#4a5973" ${fitText(l,12.5,154)}>${esc(l)}</text>`).join('')}
-  ${p.pinned?'<path d="M167 10v10" stroke="#667386" stroke-width="3"/>':''}
-  ${edit&&selected&&n.type!=='note'?`<circle data-port="${n.id}" cx="${p.w}" cy="${p.h/2}" r="7" stroke="white" stroke-width="2" fill="#6555e8"/>`:''}</g>`
+  const dark=n.type==='system', name=dark?'white':'#17263d',sub=dark?'#e7e6ff':c,muted=dark?'#eff0ff':'#495d76'
+  const text=(s,x,y,size,color,width,weight=500,anchor='middle')=>`<text x="${x}" y="${y}" font-size="${size}" font-weight="${weight}" fill="${color}" text-anchor="${anchor}" ${fitText(s,size,width)}>${esc(s)}</text>`
+  const glyph=(x,y,color=c)=>`<g transform="translate(${x} ${y}) scale(.88)" color="${color}">${lineIcon(n.type)}</g>`
+  const kind=n.type, h=p.h, extra=details(n)
+  let paint=silhouette(kind,h,c,outline,selected?3.5:1.55)
+  let baseline=64,center=92,width=154,anchor='middle',detailY
+  const captionAt=(x,y,w=146)=>text(subtitle,x,y,13,sub,w,600)
+  switch(kind){
+    case 'person':
+      baseline=84
+      if(n.technology&&n.technology!=='Person'){
+        paint+=captionAt(92,baseline+18+(lines.length-1)*19)
+        detailY=baseline+36+(lines.length-1)*19
+      }
+      break
+    case 'store':
+      baseline=54;paint+=captionAt(92,75+(lines.length-1)*19,143)
+      detailY=94+(lines.length-1)*19
+      break
+    case 'class': case 'interface': case 'enum':
+      paint+=text(kind==='interface'?'«'+subtitle+'»':subtitle,92,18,12.5,c,165,600)
+      baseline=51
+      detailY=84+(lines.length-1)*19
+      if(!extra.length)paint+=text('—',92,84+(lines.length-1)*19,13,muted,150)
+      break
+    case 'decision':
+      width=130;baseline=n.technology?64:57
+      if(n.technology)paint+=captionAt(92,43,91)
+      break
+    case 'queue':
+      center=84;width=145;baseline=67
+      paint+=text(subtitle,84,38,12,c,109,600)
+      break
+    case 'controller':case 'client':
+      paint+=captionAt(92,46,137);baseline=73;width=137
+      break
+    case 'scada':
+      paint+=captionAt(92,44);baseline=66
+      break
+    case 'twin':
+      paint+=captionAt(92,53);baseline=75
+      break
+    case 'gateway':case 'broker':case 'start':case 'end':case 'device':
+      paint+=glyph(34,16)+captionAt(111,32,89)
+      baseline=64;width=kind==='gateway'?135:144
+      break
+    case 'component':
+      center=100;width=140
+      paint+=captionAt(100,30,135);baseline=62
+      break
+    default:
+      center=15;anchor='start';baseline=74
+      paint+=`<rect x="14" y="12" width="34" height="34" rx="10" fill="${sub}" fill-opacity=".12"/>`+glyph(20,18,sub)+text(subtitle,57,34,13,sub,kind==='note'?94:113,600,'start')
+  }
+  paint+=lines.map((l,i)=>text(l,center,baseline+i*19,l.length>15?15:17,name,width,700,anchor)).join('')
+  detailY??=baseline+19*lines.length
+  paint+=extra.map((l,i)=>text(l,center,detailY+i*16,12.5,muted,kind==='decision'?108:width,400,anchor)).join('')
+  if(p.pinned)paint+='<circle cx="166" cy="10" r="4" fill="#52627d" stroke="white"/>'
+  if(edit&&selected){
+    paint+=`<rect x="-5" y="-5" width="${p.w+10}" height="${p.h+10}" rx="12" fill="none" stroke="#6555e8" stroke-width="1.5" stroke-dasharray="4 4" pointer-events="none"/>`
+    if(n.type!=='note')paint+=`<circle data-port="${n.id}" cx="${p.w}" cy="${p.h/2}" r="7" stroke="white" stroke-width="2" fill="#6555e8"/>`
+  }
+  return start+paint+'</g>'
+}
+function side(box,right){
+  if(box.type==='person')return box.x+(right?127:57)
+  if(box.type==='component'&&!right)return box.x+10
+  if(box.type==='queue'&&right)return box.x+168
+  return box.x+(right?box.w:0)
 }
 function wire(e,a,b,selected,edit,tb,offset){
   const dx=b.x-a.x,dy=b.y-a.y
   let path,x,y
   if((!tb&&Math.abs(dx)>a.w+5)||Math.abs(dy)<a.h+5){
-    const x1=dx>0?a.x+a.w:a.x,x2=dx>0?b.x:b.x+b.w,y1=a.y+a.h/2,y2=b.y+b.h/2
-    x=(x1+x2)/2;y=(y1+y2)/2+offset
-    path=`M${x1} ${y1} C${x} ${y1+offset*1.333},${x} ${y2+offset*1.333},${x2} ${y2}`
+    const x1=side(a,dx>0),x2=side(b,dx<=0),y1=a.y+(a.type==='person'?50:a.h/2),y2=b.y+(b.type==='person'?50:b.h/2)
+    x=(a.x+b.x+a.w)/2;y=(y1+y2)/2+offset
+    const control=(8*x-x1-x2)/6
+    path=`M${x1} ${y1} C${control} ${y1+offset*1.333},${control} ${y2+offset*1.333},${x2} ${y2}`
   }else{
     const x1=a.x+a.w/2,x2=b.x+b.w/2,y1=dy>0?a.y+a.h:a.y,y2=dy>0?b.y:b.y+b.h
     x=(x1+x2)/2+offset;y=(y1+y2)/2
@@ -115,7 +255,7 @@ function wire(e,a,b,selected,edit,tb,offset){
   return `<g ${edit?`data-id="${e.id}" tabindex="0" role="button" aria-label="${esc(label||'Connection')}"`:''}>
     <title>${esc(label)}</title><path d="${path}" fill="none" stroke="${selected?'#6452df':'#8b9bb3'}" stroke-width="${selected?3:2}" marker-end="url(#tip)" ${e.type==='event'?'stroke-dasharray="6 4"':''}/>
     ${edit?`<path d="${path}" stroke="transparent" stroke-width="16" fill="none"/>`:''}
-    ${label?`<rect x="${x-w/2}" y="${y-h/2}" width="${w}" height="${h}" rx="7" fill="white" stroke="${selected?'#6452df':'#d7deea'}"/>
+    ${label?`<rect data-caption="" x="${x-w/2}" y="${y-h/2}" width="${w}" height="${h}" rx="7" fill="white" stroke="${selected?'#6452df':'#d7deea'}"/>
     ${rows.map((row,i)=>`<text x="${x}" y="${y-h/2+16.5+15*i}" font-size="12.5" font-weight="600" fill="#475570" text-anchor="middle" ${fitText(row,12.5,w-10)}>${esc(row)}</text>`).join('')}`:''}</g>`
 }
 export function scene(d,selection=[],edit=false){

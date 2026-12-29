@@ -1,7 +1,8 @@
 import {templates,lookup,createTemplate,searchTemplates} from './templates.js'
-import {icon,esc,geometry,bounds,ink} from './draw.js'
+import {icon,esc,geometry,bounds,ink,silhouette} from './draw.js'
 
 const colors={Streaming:'#ad4336',Social:'#2363a7',Desktop:'#12667b',Web:'#5742b7',Cloud:'#006aa1',C4:'#5e48cd',AI:'#94529c',Engineering:'#126e63',Industrial:'#a35918',Basics:'#46567a'}
+colors['Design patterns']='#7643ae'
 const sizes=m=>m.nodes.filter(n=>n.type!=='boundary').length+' nodes · '+m.edges.length+' connections'
 
 // A miniature shows the actual topology of each template without illegible tiny text.
@@ -11,7 +12,8 @@ function miniature(d){
   const items=nodes.map(n=>{
     const b=boxes.get(n.id), c=ink(n.type)
     if(n.type==='boundary')return `<rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="16" stroke="#abbbd6" fill="#e9eef8" stroke-dasharray="14 8" stroke-width="4"/>`
-    return `<g transform="translate(${b.x} ${b.y})"><rect rx="16" width="${b.w}" height="${b.h}" fill="white" stroke="${c}" stroke-opacity=".62" stroke-width="5"/><rect x="16" y="16" width="38" height="32" fill="${c}" rx="7"/><path stroke="${c}" opacity=".72" stroke-width="9" d="M66 33H148"/><path stroke="#a2afc5" stroke-width="8" d="M16 68H132"/></g>`
+    const y=n.type==='person'?82:n.type==='queue'?67:51
+    return `<g transform="translate(${b.x} ${b.y})">${silhouette(n.type,b.h,c,c,5)}<path stroke="${n.type==='system'?'#fff':c}" opacity=".78" stroke-width="10" d="M46 ${y}H138"/></g>`
   })
   const paths=edges.map(e=>{
     const a=boxes.get(e.source),b=boxes.get(e.target)
