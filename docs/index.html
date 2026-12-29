@@ -63,6 +63,7 @@
 <aside id="panel" aria-label="Assistant">
   <div class="tabs">
     <button data-tab="chat" class="active"><i data-icon="spark"></i>Copilot</button>
+    <button data-tab="explore" hidden><i data-icon="layout"></i>Explore</button>
     <button data-tab="mcp"><i data-icon="plug"></i>MCP</button>
     <div class="fill"></div>
     <button data-action="close-panel" title="Close panel" data-icon="close"></button>
@@ -91,6 +92,7 @@
       <button class="connect" data-tab="mcp"><i class="dot"></i><span id="status">Connect to this computer</span></button>
     </div>
   </section>
+  <section id="explore" aria-label="Explore diagram" hidden></section>
   <section id="mcp" hidden>
     <h2>Connect your agent</h2>
     <p>Pair this tab with Codex or Claude Code on this computer to share diagrams and review edits.</p>
