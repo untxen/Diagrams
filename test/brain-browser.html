@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Second Brain browser checks</title>
+<style>
+body{font:15px/1.5 system-ui;color:#192640;margin:20px}
+iframe{border:1px solid #ccd3e6;display:block;margin-top:8px}
+pre{white-space:pre-wrap;max-width:1300px}
+</style>
+<h1>Second Brain browser checks</h1>
+<p>Practice notes and a disposable IndexedDB database. No user notebooks or saved diagrams are read.</p>
+<p role="status">Testing…</p><pre id="result"></pre>
+<iframe title="Test workspace" width="1366" height="798"></iframe>
+<script type="module">
+import {createBrain} from './src/brain.js'
+import {openStore} from './src/brain-store.js'
+import {makeNote} from './src/brain-model.js'
+import {createTemplate} from './src/templates.js'
+import {icon} from './src/draw.js'
+const frame=document.querySelector('iframe'),status=document.querySelector('[role=status]'),result=document.querySelector('#result')
+function check(ok,message){if(!ok)throw Error(message)}
+function pass(message){result.textContent+=message+'\n'}
+async function database(){
+  const name='diagrams.test.'+crypto.randomUUID()
+  const a=await openStore(false,name),b=await openStore(false,name)
+  try {
+    const next=await a.read(),stale=await b.read()
+    next.notes.push(makeNote(next,{title:'First'}))
+    check(await a.write(next)===1,'First revision')
+    const conflict=await b.write(stale).then(()=>false,e=>e.conflict)
+    check(conflict,'Stale write rejected')
+    const copy=await b.read()
+    check(copy.notes[0].title==='First'&&copy.version===1,'Storage read after conflict')
+    copy.notes[0].title='Second'
+    await b.write(copy)
+    check((await a.read()).notes[0].title==='Second','Next write persisted')
+    pass('IndexedDB writes, cross-tab version checks and recovery passed.')
+  } finally{
+    a.close();b.close()
+    indexedDB.deleteDatabase(name)
+  }
+}
+async function run(){
+  await database()
+  const loaded=new Promise(resolve=>frame.onload=resolve)
+  const html=await (await fetch('./index.html')).text()
+  frame.srcdoc=html.slice(0,html.indexOf('<script type="module"'))+'</body></html>'
+  await loaded
+  const doc=frame.contentDocument
+  const $=selector=>doc.querySelector(selector)
+  const host=$('#brainSpace'),current=createTemplate('youtube-storage')
+  for(const el of doc.querySelectorAll('header [data-icon]'))el.innerHTML=icon(el.dataset.icon)
+  $('#name').textContent=current.model.title
+  $('#saved').textContent='Saved'
+  let selected=[],opened,played
+  const api=createBrain(host,{
+    practice:true,context:()=>({current,selected}),readLibrary:()=>[],
+    storage:{read(){return null}},play:run=>played=run,openDiagram:(d,id)=>{opened={d,id}}
+  })
+  const click=selector=>{
+    const el=$(selector)
+    check(el,'Missing '+selector)
+    el.click()
+  }
+  const act=(name,root='')=>click(root+' [data-br="'+name+'"]')
+  const fill=(selector,value)=>{
+    const el=$(selector)
+    check(el,'Missing field '+selector)
+    el.value=value
+    el.dispatchEvent(new Event('input',{bubbles:true}))
+  }
+  const submit=()=>click('#br-dialogForm button[type=submit]')
+  const wait=async predicate=>{
+    for(let i=0;i<30;i++){
+      if(predicate())return
+      await new Promise(resolve=>setTimeout(resolve,30))
+    }
+    throw Error('Expected '+predicate+' · '+$('#br-error').textContent+' '+$('#br-toast').textContent)
+  }
+  const title=()=>$('#br-main h1')?.textContent
+  const close=async()=>{act('exit');await wait(()=>!host.open)}
+  const widths=[320,360,375,390,430,480,540,601,680,730,731,768,900,901,970,1024,1031,1100,1181,1280,1311,1366,1440,1920]
+  const failures=[]
+  function sizes(page){
+    for(const w of widths){
+      frame.width=w
+      frame.height=w<650?844:780
+      frame.getBoundingClientRect()
+      const selectors=['header','.br-head','.br-foot','#br-main','#br-right','#br-prompt','.br-actions','.br-format']
+      for(const selector of selectors){
+        const el=$(selector)
+        if(el?.clientWidth&&el.scrollWidth>el.clientWidth+1)failures.push([w,page,selector,el.scrollWidth-el.clientWidth])
+      }
+    }
+    frame.width=1366
+  }
+  await api.open()
+  check(host.open,'Workspace opened')
+  sizes('Home')
+  act('sample')
+  check($('#br-map')?.querySelectorAll('[data-vertex]').length===7,'Example graph')
+  sizes('Graph')
+  const first=$('#br-map [data-vertex][aria-label="Build a video platform"]')
+  first.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true}))
+  check(title()==='Build a video platform','Graph navigation')
+  sizes('Read')
+  act('mode')
+  sizes('Write')
+  fill('#br-body','## Overview\n[[Video pr')
+  check(!$('#br-suggest').hidden,'Link suggestions')
+  act('complete')
+  check($('#br-body').value.endsWith('[[Video processing]]'),'Accept suggested note')
+  act('mode')
+  act('open','.br-prose')
+  check(title()==='Video processing'&&$('#br-right').textContent.includes('Backlinks · 1'),'Follow link')
+  act('rename')
+  fill('#br-dialogForm [name=title]','Encoding')
+  submit()
+  check(title()==='Encoding','Rename')
+  act('open','#br-right .br-linkrow')
+  check($('.br-prose').textContent.includes('Encoding'),'Rename updates aliases')
+  act('home')
+  fill('#br-quick','Learn #video\n- [ ] Read [[Encoding]]')
+  act('quick-save')
+  click('.br-prose input[type=checkbox]')
+  check($('.br-prose input[type=checkbox]').checked,'Complete task')
+  fill('#br-query','#video Learn')
+  check($('#br-main .br-tally').textContent.startsWith('1 note'),'Search by tag and title')
+  act('open','#br-main')
+  act('mode')
+  fill('#br-body','[[Unwritten topic]]')
+  act('mode')
+  act('missing','#br-nav')
+  check($('#br-main .br-unwritten').textContent.includes('Unwritten topic'),'Unwritten titles')
+  act('create-link','#br-main')
+  check(title()==='Unwritten topic'&&$('#br-right').textContent.includes('Backlinks · 1'),'Create unwritten note')
+  act('open','#br-right .br-linkrow')
+  act('trash-note')
+  act('restore','#br-main')
+  check(title().startsWith('Learn'),'Restore note')
+  act('today')
+  const today=title()
+  act('home');act('today')
+  check(title()===today&&$('#br-move').value==='Daily','Daily note reuse')
+  pass('Graph navigation, autocomplete, rename, backlinks, tasks, search, trash and daily pages passed.')
+  act('home');act('new-template')
+  sizes('New note')
+  fill('#br-dialogForm [name=title]','Milestone one')
+  submit()
+  check($('#br-body')?.value.includes('Next actions'),'Note template')
+  act('attach')
+  click('#br-form [data-value=nodes]')
+  act('pick','#br-results')
+  check($('#br-main .br-reference'),'Node picker')
+  act('resource')
+  await wait(()=>!host.open)
+  check(opened.d===current&&opened.id===current.model.nodes[0].id,'Reference opens original node')
+  selected=[current.model.nodes[1]]
+  await api.open('capture')
+  check($('#br-dialogForm [name=title]').value===selected[0].label,'Capture title')
+  submit()
+  check($('#br-main .br-reference')&&$('#br-body').value.includes(selected[0].label),'Capture with snapshot')
+  selected=[]
+  act('home');act('diagram-notes')
+  submit()
+  check($('#br-modalTitle').textContent==='Review import','Preview generated notes')
+  submit()
+  await wait(()=>!$('#br-prompt').open)
+  fill('#br-query','#diagram')
+  check($('#br-main .br-tally').textContent.startsWith(current.model.nodes.length+' notes'),'Diagram extraction')
+  pass('Templates, diagram node capture, picker, return to node and diagram extraction passed.')
+  act('files')
+  const uploaded=new DataTransfer()
+  uploaded.items.add(new File(['# Paper notes\n\nRead [[Encoding]]'],'Paper.md',{type:'text/markdown'}))
+  $('#br-import').files=uploaded.files
+  $('#br-import').dispatchEvent(new Event('change',{bubbles:true}))
+  await wait(()=>$('#br-modalTitle').textContent==='Review import')
+  check($('.br-sample').textContent.includes('Paper notes'),'Markdown import preview')
+  submit()
+  await wait(()=>!$('#br-prompt').open)
+  fill('#br-query','Paper notes')
+  check($('#br-main .br-tally').textContent.startsWith('1 note'),'Markdown imported')
+  pass('Markdown file import and review passed.')
+  act('graph','#br-nav')
+  act('connect')
+  const firstMenu=$('#br-dialogForm select[name=from]'),secondMenu=$('#br-dialogForm select[name=to]')
+  firstMenu.value=Array.from(firstMenu.options).find(o=>o.textContent==='Milestone one').value
+  secondMenu.value=Array.from(secondMenu.options).find(o=>o.textContent==='Encoding').value
+  const before=$('#br-map .br-world').firstElementChild.children.length
+  submit()
+  check($('#br-map .br-world').firstElementChild.children.length===before+1,'Connect from graph')
+  act('to-diagram');submit()
+  await wait(()=>!host.open)
+  check(opened.d.model.edges.length===before+1&&opened.d.model.title==='Knowledge map','Canvas copy')
+  const example='?algorithm=quick-sort&compare=merge-sort&step=4#values=2%2C5%2C3'
+  await api.open('lesson',example)
+  check($('#br-dialogForm [name=title]')?.value.includes('Step 4'),'Capture player position')
+  submit()
+  check($('#br-body').value.includes('My takeaway'),'Frame explanation')
+  act('resource')
+  await wait(()=>!!played)
+  check(played===example,'Replay reference')
+  await api.open()
+  check(title().includes('Step 4'),'Return to originating lesson note')
+  await close()
+  pass('Graph link editing, editable diagram export and comparison playback at step 4 passed.')
+  if(failures.length)pass('Overflow by width, page, element and pixels · '+JSON.stringify(failures.slice(0,40)))
+  check(!failures.length,failures.length+' layout overflows')
+  pass('No horizontal overflow in five views at '+widths.length+' viewport widths.')
+  frame.width=1366
+  await api.open()
+  act('graph','#br-nav')
+  fill('#br-filter','#video')
+}
+run().then(()=>status.textContent='Passed').catch(e=>{status.textContent='Failed · '+e.message;pass(e.stack)})
+</script>
+</html>

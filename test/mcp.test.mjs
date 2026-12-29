@@ -29,7 +29,7 @@ test('real child process negotiates stdio, lists tools and creates a graph',asyn
   }
   const hello=await send(1,'initialize',{protocolVersion:'2025-11-25'})
   assert.ok(hello.capabilities.tools)
-  assert.equal(hello.serverInfo.version,'0.5.0')
+  assert.equal(hello.serverInfo.version,'0.6.0')
   assert.deepEqual((await send(2,'tools/list')).tools.map(t=>t.name).sort(),[
     'diagram_analyze','diagram_chart','diagram_create','diagram_emit','diagram_import','diagram_pair',
     'diagram_propose','diagram_read','diagram_status','diagram_template','diagram_templates'
