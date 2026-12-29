@@ -30,7 +30,10 @@
     <button id="gallery" title="Browse templates (/)"><i data-icon="system"></i>Templates<i data-icon="down"></i></button>
     <i class="sep"></i>
     <button id="layout" title="Arrange unpinned nodes"><i data-icon="layout"></i>Arrange</button>
-    <button id="direction" title="Change layout direction">LR</button>
+    <div class="directions" role="group" aria-label="Layout direction">
+      <button id="horizontal" title="Left to right" data-icon="horizontal"></button>
+      <button id="vertical" title="Top to bottom" data-icon="vertical"></button>
+    </div>
   </div>
   <div id="origin" class="bar floating" hidden></div>
   <div id="palette" class="floating" role="toolbar" aria-label="Tools">
