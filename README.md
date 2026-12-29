@@ -1,27 +1,52 @@
 # Diagrams
 
-[**Open the editor**](https://untxen.github.io/Diagrams/) · [Video streaming](https://untxen.github.io/Diagrams/?template=youtube) · [C4 walkthrough](https://untxen.github.io/Diagrams/?template=c4-context) · [Transformer](https://untxen.github.io/Diagrams/?template=transformer)
+[**Open the editor**](https://untxen.github.io/Diagrams/) · [Discover the demos](https://untxen.github.io/Diagrams/?view=discover) · [Watch a video upload](https://untxen.github.io/Diagrams/?template=youtube-storage&view=play&flow=1) · [Vector search lab](https://untxen.github.io/Diagrams/?template=vector-db&view=vectors) · [42U rack planner](https://untxen.github.io/Diagrams/?template=inference-rack&view=rack)
 
-Diagrams is an editable canvas for software, AI and industrial architectures. It runs on GitHub Pages with no installation or build step. The optional local MCP server connects the browser to Codex or Claude Code on the same computer.
+Explore a software system, change how it works, and turn the result into a diagram, a specification or a report. Diagrams runs on GitHub Pages with no installation or build step. An optional local MCP server connects the browser to Codex or Claude Code on the same computer.
 
 ## Try it
 
-1. Open **Templates** or press `/`. Search by name, technology or category. The info button shows design notes and source links. Each template opens as a new document.
-2. Open **YouTube** and enter `+ Playback API → Redis` in **Local · arrows**. Review the branch and choose **Apply changes**. Existing positions stay fixed.
-3. Try `Web → API → PostgreSQL; Mobile → API` to make a new diagram. Type `Open YouTube` or `Open C4 context` to load a template directly from Copilot.
-4. Drag nodes to move them, Shift-click to select several, double-click or press F2 to edit, and press C to connect two nodes. Choose a boundary in the node editor to change its group. Press F to fit the canvas. Use Ctrl/Cmd+Z and Ctrl/Cmd+Y to undo and redo.
-5. The diagram title opens your local documents. Export JSON to preserve an editable copy, SVG for documents or PNG at twice the canvas resolution. Opening an exported JSON file makes a separate copy.
+1. Open [video storage](https://untxen.github.io/Diagrams/?template=youtube-storage&view=explore). Choose **Save and queue a video** and **Play this path**. **Follow** zooms to each message. **Notes** pauses on the receiving module. The player can make an animated SVG or a Mermaid sequence from this flow.
+2. In **Copilot**, choose **Local · arrows**. Type `Explain Source bucket`, `Impact of Upload API`, or `Play from Upload client to Transcoder`. The last command finds a shortest directed path. A guided path may include other steps to illustrate a particular scenario. Type `help` for more local commands.
+3. Try `+ Upload API → Metrics`. Inspect the proposal and apply or discard it. Use `Web → API → PostgreSQL` without a plus sign to draw a new diagram. `Open YouTube` and `Find desktop` search the gallery.
+4. Open **Review** to find dependencies, follow a shortest path or inspect design checks. Open **Explore → Design a path** to pick a specific sequence of arrows, including return messages. Save it with the document, then press **P** to play. Deleting a required connection removes the affected paths. Undo brings them back.
+5. The diagram title opens **Documents**. Name a version before trying a different layout, compare it with your changes and restore it or open a copy. Star templates or save your own designs under **My templates**. Each new copy has independent edits.
 
-Use the two buttons next to **Arrange** to switch between **Left to right** and **Top to bottom** in one click. The editor fits the result to the canvas. Pinned nodes keep their positions. Undo restores the previous layout. The same shapes appear in the editor, SVG and PNG exports.
+### Canvas controls
+
+| Action | How |
+| --- | --- |
+| Find commands, nodes, technologies or notes | Ctrl/Cmd+K. Press `?` for the full shortcut list. |
+| Select and edit | Shift-click or Shift-drag to select. Double-click or press F2 to edit. Hover for a quick explanation at small scales. Press C to connect or drag a node’s connection handle to a target. Select an arrow and choose **Insert** to add an intermediate module without moving existing modules. |
+| Navigate | F fits the diagram. Shift+F fits the selection. M toggles the minimap. Use the wheel or pinch to zoom. |
+| Organize | Use **Tools** to align, distribute, group or pin a selection. Ctrl/Cmd+G creates a boundary. Copy and paste selected groups between documents in the same tab. |
+| Draw a hexagon | Start with [ports and adapters](https://untxen.github.io/Diagrams/?template=hexagonal), add a hexagon, or choose **Shape → Hexagon** on an existing node or group. Boundaries resize around their children. |
+| Set direction | Use **Left to right** or **Top to bottom** next to **Arrange**. Pinned nodes keep their positions. Undo restores the previous layout. |
+| Change appearance | **Style** offers Technical, Sketch, Monochrome, Blueprint and Pastel themes, three connector styles and a 20 px snap grid. |
 
 ## Explore a design
 
-The library has 163 editable diagrams, 44 sets of linked levels and 190 guided paths. Open **Templates** to search. Select **Cloud** to filter by provider and workload. The info button on a card opens its references. The individual examples combine documented concepts with original implementation choices.
+The library has **241 editable canvas diagrams**, **56 sets of linked levels**, **439 guided paths** and **40 Mermaid starters**. All 2,328 non-boundary modules in the native starters have implementation notes. Open **Templates** or press `/` to search. Filter Cloud by provider and workload. The info button on a card opens its references. The individual examples combine documented concepts with original implementation choices.
+
+Choose **Export results** to download the current category, search results or favorites. Extract the ZIP and open `index.html` to browse offline. Canvas examples include an HTML guide, SVG, editable JSON and Mermaid source. Mermaid starters include the original source. Personal templates may contain your own notes.
 
 - **Levels** move between related views. For example, start at [the YouTube overview](https://untxen.github.io/Diagrams/?template=youtube-overview), then open [L2 services](https://untxen.github.io/Diagrams/?template=youtube), [L3 upload and storage](https://untxen.github.io/Diagrams/?template=youtube-storage) or [L4 data contracts](https://untxen.github.io/Diagrams/?template=youtube-records). Each set of copies keeps its own edits on this browser. Each level is an independent document. Edits to one level do not propagate to another. A direct template link creates a fresh starting point.
 - **Explore** shows a list of modules and guided paths. Select a path to highlight the participating nodes and connections. Select a step to inspect its inputs and outputs. A path disappears if you remove a required connection.
-- **Implementation notes** explain the selected module without enlarging the node. Click the small info icon or choose **Explore** on a selected node. **Edit notes** opens the same form as double-clicking a node. Add up to 4,000 characters, including line breaks. Notes are saved in editable JSON and included in data you explicitly share with Copilot or MCP. SVG and PNG exports omit notes.
+- **Implementation notes** explain the selected module without enlarging the node. Click the small info icon or choose **Explore** on a selected node. **Edit notes** opens the same form as double-clicking a node. Add up to 4,000 characters, including line breaks. Older copies can fill missing notes for unmodified modules from **Explore**. Notes are saved in editable JSON and included in data you explicitly share with Copilot or MCP. PNG and ordinary SVG omit notes.
 - **Object storage** uses a storage volume marked with three cubes. Database records use a cylinder. In the upload example, the source bucket holds video bytes while the SQL catalog stores ownership, visibility and a reference to the object. Related examples open separately.
+
+### Desktop, retrieval and operations
+
+| Start with | What to explore |
+| --- | --- |
+| [Visual Studio Code](https://untxen.github.io/Diagrams/?template=vscode&view=explore) | Five views cover the workbench, [extension activation](https://untxen.github.io/Diagrams/?template=vscode-extensions&view=play&flow=1), a language server, remote development and a [custom plug-in system](https://untxen.github.io/Diagrams/?template=plugin-system). |
+| [Desktop collection](https://untxen.github.io/Diagrams/?library=Desktop) | Browse 27 desktop examples. Compare [Electron](https://untxen.github.io/Diagrams/?template=electron) and [Tauri](https://untxen.github.io/Diagrams/?template=tauri). Open their IPC and capability levels, or try WebView2, Blazor Hybrid, .NET MAUI, Wails, Qt WebEngine, JavaFX, Flutter, Avalonia WinUI, NW.js, Neutralinojs, CEF, CefSharp, Photino.NET, pywebview or WebKitGTK. |
+| [Retrieval-augmented generation](https://untxen.github.io/Diagrams/?template=rag&view=explore) | Follow ingestion, hybrid retrieval, reranking with citations and offline evaluation. [Compare search engines](https://untxen.github.io/Diagrams/?library=Retrieval) including pgvector, Qdrant, Milvus, Weaviate and Pinecone. |
+| [Vector search lab](https://untxen.github.io/Diagrams/?template=vector-db&view=vectors) | Move the query, change the metric, filter a segment or search one IVF list. Inspect recall and missed neighbors. Save an SVG or open an editable snapshot. [Exact search](https://untxen.github.io/Diagrams/?template=vector-db), [HNSW](https://untxen.github.io/Diagrams/?template=hnsw) and [IVF](https://untxen.github.io/Diagrams/?template=ivf) use the same six teaching vectors. |
+| [Rack R12](https://untxen.github.io/Diagrams/?template=server-rack&view=rack) and [GPU rack R28](https://untxen.github.io/Diagrams/?template=inference-rack&view=rack) | Drag equipment, reserve units, find a contiguous gap, set outgoing traffic and create an editable device map. Save the elevation as SVG or keep editable rack JSON. The planner checks space, with no calculations for power, weight or cooling. |
+| [Graph RAG](https://untxen.github.io/Diagrams/?template=graph-rag&view=explore) | Trace graph construction, query traversal, vector matches and the evidence checks that ground an answer. |
+| [Multi-rack cluster](https://untxen.github.io/Diagrams/?template=rack-cluster&view=explore) | Inspect a leaf and spine fabric, out-of-band provisioning and an example of a [rack failure and recovery](https://untxen.github.io/Diagrams/?template=rack-recovery&view=play&flow=1). |
+| [Engineering workflows](https://untxen.github.io/Diagrams/?library=Workflows) | Try a [transactional outbox](https://untxen.github.io/Diagrams/?template=transactional-outbox), [canary rollout](https://untxen.github.io/Diagrams/?template=canary-rollout), [streaming failover](https://untxen.github.io/Diagrams/?template=encoder-failover), [tool approval](https://untxen.github.io/Diagrams/?template=tool-approval) or [model gateway](https://untxen.github.io/Diagrams/?template=model-gateway). |
 
 ### Examples to try
 
@@ -67,7 +92,7 @@ These diagrams explain file structures using small examples. They do not upload 
 
 ## Architecture library
 
-These diagrams are original teaching examples. They combine public patterns with illustrative application choices. Company names identify the published material that inspired each design. They are not official diagrams or claims about a company's complete current infrastructure.
+These diagrams are original teaching examples. They combine public patterns with illustrative application choices. Company names identify the published material that inspired each design. Treat them as editable teaching models. A company’s private production topology may differ.
 
 | Collection | Editable templates | Reference material |
 | --- | --- | --- |
@@ -83,15 +108,79 @@ The four Atlas views describe one fictional ordering system. Switch between L1�
 
 ### Programming design patterns
 
-Select **Design patterns** to browse the 12 editable examples. Search for a pattern name or family.
+Select [Design patterns](https://untxen.github.io/Diagrams/?library=Design%20patterns) to browse all 23 classic examples. Search for a pattern name or family.
 
 | Family | Examples |
 | --- | --- |
-| Creational | [Factory Method](https://untxen.github.io/Diagrams/?template=factory-method), [Abstract Factory](https://untxen.github.io/Diagrams/?template=abstract-factory), [Builder](https://untxen.github.io/Diagrams/?template=builder) |
-| Structural | [Adapter](https://untxen.github.io/Diagrams/?template=adapter), [Decorator](https://untxen.github.io/Diagrams/?template=decorator), [Facade](https://untxen.github.io/Diagrams/?template=facade), [Proxy](https://untxen.github.io/Diagrams/?template=proxy) |
-| Behavioral | [Observer](https://untxen.github.io/Diagrams/?template=observer), [Strategy](https://untxen.github.io/Diagrams/?template=strategy), [Command](https://untxen.github.io/Diagrams/?template=command), [State](https://untxen.github.io/Diagrams/?template=state), [Chain of Responsibility](https://untxen.github.io/Diagrams/?template=chain-of-responsibility) |
+| Creational | [Factory Method](https://untxen.github.io/Diagrams/?template=factory-method), [Abstract Factory](https://untxen.github.io/Diagrams/?template=abstract-factory), [Builder](https://untxen.github.io/Diagrams/?template=builder), [Prototype](https://untxen.github.io/Diagrams/?template=prototype), [Singleton](https://untxen.github.io/Diagrams/?template=singleton) |
+| Structural | [Adapter](https://untxen.github.io/Diagrams/?template=adapter), [Decorator](https://untxen.github.io/Diagrams/?template=decorator), [Facade](https://untxen.github.io/Diagrams/?template=facade), [Proxy](https://untxen.github.io/Diagrams/?template=proxy), [Bridge](https://untxen.github.io/Diagrams/?template=bridge), [Composite](https://untxen.github.io/Diagrams/?template=composite), [Flyweight](https://untxen.github.io/Diagrams/?template=flyweight) |
+| Behavioral | [Observer](https://untxen.github.io/Diagrams/?template=observer), [Strategy](https://untxen.github.io/Diagrams/?template=strategy), [Command](https://untxen.github.io/Diagrams/?template=command), [State](https://untxen.github.io/Diagrams/?template=state), [Chain of Responsibility](https://untxen.github.io/Diagrams/?template=chain-of-responsibility), [Interpreter](https://untxen.github.io/Diagrams/?template=interpreter), [Iterator](https://untxen.github.io/Diagrams/?template=iterator), [Mediator](https://untxen.github.io/Diagrams/?template=mediator), [Memento](https://untxen.github.io/Diagrams/?template=memento), [Template Method](https://untxen.github.io/Diagrams/?template=template-method), [Visitor](https://untxen.github.io/Diagrams/?template=visitor) |
 
 Template links open the starting design. Your edits stay in local browser storage until you export them. Keep JSON backups, especially before clearing site data or changing browsers.
+
+## From code to a diagram and back
+
+Use **Import** (Ctrl/Cmd+I), drop files on the canvas or try a built-in example. The preview shows what was recognized and any simplifications. Imports create new editable copies. The parsers work on selected text and files, without running code, fetching references or evaluating shell variables.
+
+| Input | What becomes editable |
+| --- | --- |
+| [OpenAPI 3 JSON](https://spec.openapis.org/oas/v3.1.1.html) | HTTP operations, tags, schemas and local references |
+| JS, TS, JSX and TSX | Static module relationships from files or a source folder. The folder picker excludes dependency, build and hidden directories. |
+| npm or VS Code `package.json` | Dependencies, entry points, activation events, extension dependencies and contributed commands |
+| [Docker Compose](https://docs.docker.com/reference/compose-file/workload-spec/) | Services, networks, volumes and dependencies, including startup, health and completion conditions |
+| [Kubernetes](https://kubernetes.io/docs/concepts/services-networking/service/) | Ingress, service selectors, workloads and claims. Use YAML documents or a JSON List. |
+| SQL schema | PostgreSQL-style CREATE TABLE, ALTER TABLE and foreign key relationships |
+| [Structurizr DSL](https://docs.structurizr.com/dsl/language) | Static models with flat identifiers, one declaration per line. Nested scopes are simplified for the canvas. No includes or scripts. |
+| [draw.io](https://www.drawio.com/docs/manual/export/) | First page of compressed or plain XML. Complex styling and nested groups may be simplified. |
+| Mermaid, Markdown, CSV or TSV | A common flowchart subset, a diagram specification or an edge list. Tables take priority over a Mermaid preview. |
+| Diagrams JSON, editable SVG | A single document or set of levels. For SVG, enable **Embed editable diagram** at export. |
+
+Deployment imports support static YAML with block mappings, sequences and single-line inline collections, or JSON. Anchors, tags and merges are unsupported. Multiline scalar values and external includes are skipped. Render templates before importing. A manifest is a design input. Actual runtime traffic may differ.
+
+**Documents → Edit as a Markdown specification** opens the node and connection tables. Keep IDs stable, edit labels or add rows and choose **Review changes**. Matching IDs retain positions, pins and shape overrides. Omitting the Notes column preserves existing notes. A blank cell in an explicit Notes column clears that note. Inspect the proposal before applying it.
+
+## Mermaid studio
+
+Choose [a starter](https://untxen.github.io/Diagrams/?library=Mermaid), paste source or open a Mermaid file. Try a [Gantt plan](https://untxen.github.io/Diagrams/?chart=gantt), [timing example](https://untxen.github.io/Diagrams/?chart=timing), [sequence](https://untxen.github.io/Diagrams/?chart=sequence), [activity workflow](https://untxen.github.io/Diagrams/?chart=activity), [event model](https://untxen.github.io/Diagrams/?chart=events), [ER model](https://untxen.github.io/Diagrams/?chart=er) or [C4 deployment](https://untxen.github.io/Diagrams/?chart=c4-deployment).
+
+There are 40 starters across 34 Mermaid diagram families. Activities use flowchart syntax and the timing example uses Gantt syntax. Each starter has a source editor and a form for adding items. Change the theme, focus the graphic, use text view where supported, and save a draft with Ctrl/Cmd+S. Supported flowcharts can also become draggable canvas nodes. Other families stay in the source and form editor.
+
+The [Mermaid renderer](https://mermaid.js.org/config/usage.html) loads on demand from jsDelivr, pinned to 13.0.0, inside a sandboxed frame. Live rendering requires access to the CDN. The chart source is processed in the browser. Configuration directives, active elements and remote resources are restricted. The canvas, source parsers and CLI operate independently of that renderer.
+
+## Export and backup
+
+**Export** (Ctrl/Cmd+E) previews the diagram, selected items or, for PNG, just the visible canvas. Image options include transparency, clipboard copy and PNG scales from 1× to 4× within a 32-megapixel limit. Use an animated SVG from **Play** for moving messages.
+
+| Output | Use it for |
+| --- | --- |
+| PDF, PowerPoint, Word, standalone HTML | Share one view or a whole set of levels. The preview identifies current, saved and untouched reference levels. Choose whether to include guided paths, module and connection tables, and implementation notes. |
+| Markdown, Mermaid, Graphviz DOT, PlantUML, Structurizr DSL | Review source in version control. The DSL export uses components for code-level elements and reports simplifications. Use the flow player to generate a Mermaid sequence. |
+| draw.io XML, CSV, TSV | Continue editing in other tools or analyze relationships in a spreadsheet. |
+| JSON, all-level JSON, embedded SVG | Keep editable graph data and notes. Ctrl/Cmd+S downloads a copy of the active canvas as JSON. |
+
+Office exports have editable titles and tables. Native diagrams are embedded as SVG with PNG fallback. Mermaid studio exports high-resolution images inside PDF, Word and PowerPoint, plus SVG, PNG, Mermaid, Markdown and supported text previews. To keep editable chart source, save a draft or download the Mermaid file.
+
+**Documents → Back up** downloads a ZIP with documents, named versions, saved templates, favorites, Mermaid drafts and rack plans, including implementation notes. **Restore ZIP** reads the original archive, creates fresh document copies and preserves linked levels. Existing rack plans take priority. Restore individual plans from the Racks folder in the planner. Pairing keys and provider settings are excluded.
+
+## Command line
+
+Use Node.js 22.15 or later. No dependency installation is needed. The CLI works locally without an open browser or AI provider.
+
+```sh
+node cli.mjs templates desktop
+node cli.mjs convert --template youtube-storage -o upload.md
+node cli.mjs convert --template c4-container -o workspace.dsl
+node cli.mjs convert --from openapi api.json -o service.json
+node cli.mjs convert --from compose compose.yaml -o services.svg
+node cli.mjs convert --from kubernetes cluster.yaml -o cluster.md
+node cli.mjs convert --from manifest package.json -o extension.drawio
+node cli.mjs convert src/app.ts src/store.ts -o modules.md
+node cli.mjs convert design.drawio -o design.md
+node cli.mjs convert --template web --to animated-svg --route api db -o data.svg
+node cli.mjs analyze --template web --route user db --impact api --strict
+```
+
+Run `node cli.mjs --help` to list supported formats. Supply node IDs for routes and impact. Use `--notes` to include implementation notes in compatible text and report exports. Strict analysis returns exit code 2 for findings. Invalid input returns 1. Use the browser for Office exports, PNG or PDF labels that require browser font shaping.
 
 ## Connect Codex or Claude Code
 
@@ -120,12 +209,16 @@ For browser-only access to the CLIs, `node mcp.mjs --web --copilot` prints a PIN
 | `diagram_templates` | Search templates with an optional query. Returns IDs and links. |
 | `diagram_template` | Get a fresh editable document and references by template ID. |
 | `diagram_create` | Convert arrow-separated paths into a portable document. |
+| `diagram_import` | Parse inline source, manifests, specifications or draw.io XML into a new diagram. |
+| `diagram_analyze` | Review graph quality, directed paths and dependency impact. |
+| `diagram_emit` | Generate text formats, draw.io XML or a sequence for a chosen route. |
+| `diagram_chart` | List Mermaid starters, inspect a form or edit supplied chart source offline. |
 | `diagram_pair` | Start the loopback bridge and issue a one-time PIN. |
 | `diagram_read` | Read a shared document, its current selection and original template metadata. |
 | `diagram_propose` | Queue a change for a specific document ID and revision. |
 | `diagram_status` | Check whether a change is pending, accepted, rejected or stale. |
 
-The first three tools work without an open browser. The [document schema](docs/src/document.schema.json) separates graph data from positions. The [proposal schema](docs/src/ai-output.schema.json) and [example patch](test/sample.mjs) show how to propose edits. Valid changes preserve existing IDs and use explicit removals. A selection narrows what can change. Stale, malformed and out-of-scope proposals are rejected.
+The first seven tools work without an open browser. The chart tool operates on the supplied source and has no access to local drafts. The [document schema](docs/src/document.schema.json) separates graph data from positions. The [proposal schema](docs/src/ai-output.schema.json) and [example patch](test/sample.mjs) show how to propose edits. Valid changes preserve existing IDs and use explicit removals. A selection narrows what can change. Stale, malformed and out-of-scope proposals are rejected.
 
 ## Data handling and limits
 
@@ -141,4 +234,4 @@ node --test test/*.test.mjs
 node dev.mjs
 ```
 
-Open [the local editor](http://127.0.0.1:8080/). To test pairing against that origin, run `node mcp.mjs --dev --web --copilot` in a separate terminal. GitHub Pages serves `main` from `/docs` directly. When releasing a new version, update the version query in the HTML and browser module imports together so cached assets stay compatible.
+Open [the local editor](http://127.0.0.1:8080/) and [the browser verification page](http://127.0.0.1:8080/verify.html). Use `?practice` to try the editor with temporary in-memory storage. To test pairing against that origin, run `node mcp.mjs --dev --web --copilot` in a separate terminal. GitHub Pages serves `main` from `/docs` directly. When releasing a new version, update the version query in the HTML and browser module imports together so cached assets stay compatible.
