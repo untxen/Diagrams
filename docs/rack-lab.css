@@ -1,0 +1,47 @@
+dialog.rack-lab-dialog{width:min(96vw,clamp(780px,calc(48dvh + 458px),978px));max-height:96dvh;padding:18px 22px}
+.rack-lab-dialog h2{font-size:21px}
+.rack-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(355px,1.08fr);align-items:start;gap:22px}
+#rackView{position:sticky;top:0;background:#f3f5fa;border-radius:12px;padding:8px;display:grid;place-items:center;min-width:0}
+#rackView svg{width:100%;height:clamp(548px,calc(96dvh - 112px),850px);user-select:none}
+#rackView [data-device]{cursor:grab;touch-action:none}
+#rackView [data-device]:active{cursor:grabbing}
+#rackView [data-device]:hover rect:first-of-type{stroke:#d9d4ff;stroke-width:2px}
+#rackView [data-slot]{cursor:cell}
+#rackView [data-slot]:hover{fill:#c5ccfa}
+.rack-editor{display:grid;gap:11px;min-width:0}
+.rack-editor .bar, .rack-editor select{min-width:0}
+.rack-editor .bar button{padding-inline:9px}
+.rack-editor select{font-size:14px;text-overflow:ellipsis}
+.rack-editor button:not(.primary):not(.border){padding-inline:7px}
+#rackSummary{border-radius:11px;border:1px solid var(--line);padding:10px 14px}
+#rackSummary>div:first-child{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
+#rackSummary b{display:block;color:#1c2845;font-size:19px;line-height:1.2;font-variant-numeric:tabular-nums}
+.rack-meter{height:6px;border-radius:4px;overflow:hidden;background:#e5e9f4;display:flex;margin-top:8px}
+.rack-meter i{background:var(--purple)}
+.rack-meter i+i{background:#d1933b}
+#rackForm{border-top:1px solid var(--line);padding-top:10px}
+.rack-pair,.rack-size{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:10px}
+.rack-size{grid-template-columns:repeat(2,minmax(0,1fr)) auto;align-items:end}
+#rackFit{min-height:40px}
+#rackTraffic{margin:0;border:1px solid var(--line);padding:9px 10px}
+#rackTraffic summary{font-size:13px;font-weight:600}
+#rackCount{font-weight:500;color:var(--muted)}
+#rackLinks{display:grid;gap:3px;margin-top:6px;max-height:144px;overflow:auto}
+#rackLinks label{display:flex;align-items:center;cursor:pointer;overflow-wrap:anywhere}
+#rackRemove{color:#a7354f}
+#rackStatus{font-size:12px;color:var(--muted);overflow-wrap:anywhere}
+#rackStatus.rack-warning{color:#b42a44;font-weight:550}
+#rackExports{flex-wrap:wrap;border-top:1px solid var(--line);padding-top:11px;gap:6px}
+#rackExports button{flex:1}
+@media(max-width:755px){
+  dialog.rack-lab-dialog{width:min(490px,97vw);padding:14px}
+  .rack-body{grid-template-columns:minmax(0,1fr);gap:14px}
+  #rackView{position:static}
+  #rackView svg{height:auto;max-height:65dvh}
+  #rackExports button{flex:1 1 43%}
+}
+@media(max-width:400px){
+  .rack-pair{grid-template-columns:minmax(0,1fr)}
+  .rack-size{gap:6px}
+  .rack-editor .bar button{padding-inline:6px}
+}

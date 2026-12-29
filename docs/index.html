@@ -4,10 +4,16 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://127.0.0.1:4178 http://127.0.0.1:4179; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; frame-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://127.0.0.1:4178 http://127.0.0.1:4179; base-uri 'none'; form-action 'none'; object-src 'none'">
   <title>Diagrams</title>
   <link rel="icon" href="icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="app.css?v=0.3.0">
+  <link rel="stylesheet" href="app.css?v=0.4.0">
+  <link rel="stylesheet" href="studio.css?v=0.4.0">
+  <link rel="stylesheet" href="review.css?v=0.4.0">
+  <link rel="stylesheet" href="library.css?v=0.4.0">
+  <link rel="stylesheet" href="chart-fields.css?v=0.4.0">
+  <link rel="stylesheet" href="vector-lab.css?v=0.4.0">
+  <link rel="stylesheet" href="rack-lab.css?v=0.4.0">
 </head>
 <body>
 <header>
@@ -16,10 +22,13 @@
   <button id="doc" title="Open or rename"><span id="name">Untitled</span><i data-icon="down"></i></button>
   <span id="saved" role="status">Local</span>
   <div class="fill"></div>
+  <button id="discover" title="Discover diagrams, labs and tutorials" aria-label="Discover"><i data-icon="compass"></i><span>Discover</span></button>
+  <button id="quick" title="Find nodes and commands (Ctrl+K)" aria-label="Find nodes and commands"><i data-icon="search"></i><kbd>Ctrl K</kbd></button>
   <button id="undo" data-icon="undo" title="Undo (Ctrl+Z)"></button>
   <button id="redo" data-icon="redo" title="Redo (Ctrl+Y)"></button>
   <i class="sep"></i>
   <button id="new" title="New diagram"><i data-icon="plus"></i><span>New</span></button>
+  <button id="import" title="Import diagram or code"><i data-icon="import"></i><span>Import</span></button>
   <button id="export" class="border" title="Export"><i data-icon="export"></i><span>Export</span></button>
   <button id="assistant" class="primary" title="Copilot and MCP"><i data-icon="spark"></i><span>Copilot</span></button>
 </header>
@@ -29,12 +38,16 @@
   <div class="bar floating" id="toptools">
     <button id="gallery" title="Browse templates (/)"><i data-icon="system"></i>Templates<i data-icon="down"></i></button>
     <i class="sep"></i>
-    <button id="layout" title="Arrange unpinned nodes"><i data-icon="layout"></i>Arrange</button>
+    <button id="mermaid" title="Mermaid studio"><i data-icon="code"></i><span>Mermaid</span></button>
+    <button id="style" title="Styles and connectors"><i data-icon="style"></i><span>Style</span></button>
+    <i class="sep"></i>
+    <button id="layout" title="Arrange unpinned nodes"><i data-icon="layout"></i><span>Arrange</span></button>
     <div class="directions" role="group" aria-label="Layout direction">
       <button id="horizontal" title="Left to right" data-icon="horizontal"></button>
       <button id="vertical" title="Top to bottom" data-icon="vertical"></button>
     </div>
   </div>
+  <button id="play" class="floating" title="Play data flow (P)"><i data-icon="play"></i><span>Play</span></button>
   <div id="origin" class="bar floating" hidden></div>
   <div id="palette" class="floating" role="toolbar" aria-label="Tools">
     <button data-tool="pointer" title="Select (V)" data-icon="pointer"></button>
@@ -55,7 +68,11 @@
     <i class="sep"></i>
     <button id="fit" data-icon="fit" title="Fit to canvas (F)"></button>
   </div>
+  <button class="floating" id="toggleMap" title="Toggle minimap (M)" data-icon="map" aria-pressed="false"></button>
+  <div class="floating" id="minimap" hidden><svg id="mapGraph" aria-label="Drag to navigate the canvas"></svg></div>
   <div id="counts"></div>
+  <div id="dropzone" hidden>Drop a diagram, specification or code files to preview</div>
+  <div id="marquee" hidden></div>
   <div id="welcome" hidden><h2>Start a diagram</h2><p>Add a node or describe your diagram in Copilot.</p><button class="primary" id="first">Add node</button></div>
   <div id="selection" class="floating bar" hidden></div>
   <div id="hint" role="status" hidden></div>
@@ -64,6 +81,7 @@
   <div class="tabs">
     <button data-tab="chat" class="active"><i data-icon="spark"></i>Copilot</button>
     <button data-tab="explore" hidden><i data-icon="layout"></i>Explore</button>
+    <button data-tab="review"><i data-icon="checkview"></i>Review</button>
     <button data-tab="mcp"><i data-icon="plug"></i>MCP</button>
     <div class="fill"></div>
     <button data-action="close-panel" title="Close panel" data-icon="close"></button>
@@ -93,6 +111,7 @@
     </div>
   </section>
   <section id="explore" aria-label="Explore diagram" hidden></section>
+  <section id="review" aria-label="Review diagram" hidden></section>
   <section id="mcp" hidden>
     <h2>Connect your agent</h2>
     <p>Pair this tab with Codex or Claude Code on this computer to share diagrams and review edits.</p>
@@ -129,6 +148,6 @@
 <section id="preview" hidden aria-label="Proposed changes"><div><strong id="summary"></strong><small id="extra"></small></div><div class="bar"><button id="reject" class="border">Discard</button><button id="accept" class="primary">Apply changes</button></div></section>
 <div id="toast" role="status" hidden></div>
 <dialog id="dialog" aria-labelledby="caption"><div class="bar"><h2 id="caption"></h2><div class="fill"></div><button id="close" title="Close" data-icon="close"></button></div><div id="content"></div></dialog>
-<script type="module" src="src/app.js?v=0.3.0"></script>
+<script type="module" src="src/app.js?v=0.4.0"></script>
 </body>
 </html>
