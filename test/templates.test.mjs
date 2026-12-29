@@ -33,7 +33,7 @@ test('library search indexes technologies, categories, brands and aliases',()=>{
     assert.ok(searchTemplates(term).some(t=>t.id===id),term)
   }
   assert.equal(searchTemplates('','C4').length,4)
-  assert.equal(searchTemplates('Microsoft','Desktop').length,1)
+  assert.ok(searchTemplates('Microsoft','Desktop').some(t=>t.id==='winui'))
   assert.equal(searchTemplates('Facebook','Streaming').length,0)
 })
 test('local extensions preserve template identity, boundaries and every previous position',()=>{
@@ -169,7 +169,7 @@ test('example captions avoid unrelated nodes, other labels and group headers',()
   }
 })
 test('switching directions preserves graph data, separates nodes and keeps manual pins',()=>{
-  assert.equal(searchTemplates('','Design patterns').length,12)
+  assert.equal(searchTemplates('','Design patterns').length,23)
   for(const t of templates){
     const d=createTemplate(t.id),m=structuredClone(d.model)
     for(const direction of ['TB','LR']){

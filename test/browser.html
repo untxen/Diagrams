@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Diagrams browser verification</title>
+<style>
+body{font:15px/1.6 system-ui;max-width:1000px;margin:40px auto;color:#213553;padding:20px}
+button{color:white;background:#604be3;border:0;border-radius:8px;font:inherit;padding:8px 15px;cursor:pointer}
+li{padding:4px} .error{color:#98222a} img{max-width:100%;height:auto} article{padding:15px;background:#f7f9fc}
+</style>
+</head>
+<body>
+<h1>Diagram release checks</h1>
+<p>Tests run in this browser using public example data. No workspace contents are accessed. The Mermaid suite loads a versioned renderer from jsDelivr in an isolated frame.</p>
+<button id="go">Check document exports</button>
+<button id="render">Check Mermaid starters</button>
+<button id="gallery">Check all template conversions</button>
+<p role="status">Ready</p>
+<ol></ol>
+<article hidden></article>
+<script type="module">
+import {charts} from './src/charts.js'
+import {addChartItem} from './src/chart-fields.js'
+import {portableSVG} from './src/mermaid-studio.js'
+import {publish,publishChart} from './src/delivery.js'
+import {makePNG,viewsFor,asSVG,readSVG} from './src/transfer.js'
+import {routesFor,sequenceSource,animatedSVG} from './src/playback.js'
+import {pathsFor} from './src/explore.js'
+import {templates,createTemplate} from './src/templates.js'
+import {vector} from './src/draw.js'
+import {emitSource} from './src/interop.js'
+import {parseDrawio,emitDrawio} from './src/drawio.js'
+const p=document.querySelector('[role=status]'),list=document.querySelector('ol'),preview=document.querySelector('article')
+const buttons=document.querySelectorAll('button')
+let errors=0,passed=0
+function start(){
+  errors=passed=0;list.replaceChildren()
+  p.textContent='Testing…'
+  for(const b of buttons)b.disabled=true
+}
+function done(){
+  p.textContent='Complete · '+passed+' passed · '+errors+' failed'
+  for(const b of buttons)b.disabled=false
+}
+function record(name,fail='',detail='',url=''){
+  const li=document.createElement('li')
+  li.textContent=name+' — '+(fail?'Failed · '+fail:'Passed · '+detail)
+  if(fail){errors++;li.className='error'}else passed++
+  if(url){
+    const show=document.createElement('button')
+    show.textContent='Preview'
+    show.onclick=()=>{preview.replaceChildren();const img=new Image();img.src=url;preview.append(img);li.after(preview);preview.hidden=false}
+    li.append(' ',show)
+  }
+  list.append(li)
+}
+const expect=(ok,message)=>{if(!ok)throw Error(message)}
+async function decode(svg){
+  const img=new Image(),url=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'}))
+  img.src=url
+  await img.decode()
+  expect(img.naturalWidth>10&&img.naturalHeight>10,'No visible content')
+  return {url,w:img.naturalWidth,h:img.naturalHeight}
+}
+buttons[0].onclick=async()=>{
+  start()
+  for(const id of ['c4-context','hexagonal','vscode','rag','youtube','server-rack']){
+    const d=createTemplate(id),views=viewsFor(d,d.id,[],()=>{},true)
+    for(const fmt of ['pdf','docx','pptx','html']){
+      try{
+        const blob=await publish(fmt,views)
+        const signature=new TextDecoder().decode(await blob.slice(0,20).arrayBuffer())
+        const prefix=fmt==='pdf'?'%PDF-':fmt==='html'?'<!doctype':'PK'
+        expect(signature.toLowerCase().startsWith(prefix.toLowerCase()),'Unexpected file header')
+        expect(blob.size>500,'Empty document')
+        record(id+' '+fmt,'',views.length+' views, '+Math.ceil(blob.size/1024)+' KiB')
+      }catch(e){record(id+' '+fmt,e.message)}
+    }
+    try{
+      const svg=asSVG(d,{embed:true})
+      expect(readSVG(svg).document.model.title===d.model.title,'Metadata mismatch')
+      const a=await decode(animatedSVG(d,routesFor(d)[0]))
+      record(id+' animated SVG','','Decoded',a.url)
+      const png=await makePNG(vector(d),1)
+      expect(png.type==='image/png'&&png.size>200,'Empty PNG')
+      const drawn=await parseDrawio(emitDrawio(d,{includeNotes:true}))
+      expect(drawn.document.model.nodes.length===d.model.nodes.length,'draw.io item count changed')
+      record(id+' PNG and draw.io','',Math.ceil(png.size/1024)+' KiB')
+    }catch(e){record(id+' media',e.message)}
+  }
+  done()
+}
+buttons[1].onclick=()=>checkCharts(false)
+buttons[2].onclick=()=>checkCharts(true)
+function checkCharts(gallery){
+  start()
+  const gantt=charts.find(c=>c.id==='gantt')
+  const tests=gallery?templates.flatMap(t=>{
+    const d=createTemplate(t.id)
+    return [{name:t.id+' exported graph',source:emitSource('mermaid',d).text},
+      ...pathsFor(d).map(path=>({name:t.id+' · '+path.label,source:sequenceSource(d,path)}))]
+  }):[...charts,...charts.map(c=>({...c,name:c.name+' form',source:addChartItem(c)})),
+    {name:'Gantt after',source:addChartItem(gantt,gantt.source,{after:'check',status:'crit',duration:'3',unit:'d'})},
+    {name:'Gantt milestone',source:addChartItem(gantt,gantt.source,{status:'milestone',start:'2027-01-21'})}]
+  if(!gallery)for(const id of ['vscode-extensions','hexagonal','youtube','rag','c4-container','server-rack']){
+    const d=createTemplate(id)
+    tests.push({name:id+' generated sequence',source:sequenceSource(d,routesFor(d)[0])},
+               {name:id+' exported graph',source:emitSource('mermaid',d).text})
+  }
+  const frame=document.createElement('iframe')
+  frame.hidden=true;frame.setAttribute('sandbox','allow-scripts')
+  const run=i=>frame.contentWindow.postMessage({id:i,source:tests[i].source,theme:'default',format:'svg'},'*')
+  const finish=()=>{
+    window.onmessage=null;frame.remove()
+    if(gallery){
+      const summary=document.createElement('p')
+      summary.textContent='Tested '+templates.length+' flowcharts and '+(tests.length-templates.length)+' directed sequences. Only failures appear below.'
+      list.prepend(summary)
+    }
+    done()
+  }
+  window.onmessage=async({source,data})=>{
+    if(source!==frame.contentWindow)return
+    if(data.ready){run(0);return}
+    const {id,error,svg}=data
+    if(id===undefined){record('Mermaid runtime',error||'No renderer');finish();return}
+    const name=tests[id].name
+    try{
+      if(error)throw Error(error)
+      const safe=portableSVG(svg)
+      const stats=text=>{
+        const doc=new DOMParser().parseFromString(text,'image/svg+xml')
+        return [doc.querySelectorAll('style').length,doc.querySelectorAll('text').length,new Set(text.match(/#[0-9a-f]{6}\b/gi)).size]
+      }
+      const before=stats(svg),after=stats(safe)
+      expect(before[0]===after[0]&&before[1]===after[1]&&after[2]>=before[2]*.75,'Lost theme or labels')
+      const decoded=await decode(safe)
+      if(['gantt','sequence','flow'].includes(tests[id].id)&&id<charts.length){
+        for(const format of ['pdf','docx','pptx']){
+          const file=await publishChart(format,{svg:safe,title:name,kind:tests[id].category})
+          const signature=new TextDecoder().decode(await file.slice(0,8).arrayBuffer())
+          expect(signature.startsWith(format==='pdf'?'%PDF-':'PK')&&file.size>1500,'Invalid '+format)
+          record(name+' '+format,'',Math.ceil(file.size/1024)+' KiB')
+        }
+      }
+      expect(safe.includes('<text')||safe.includes('<path'),'No graphic')
+      if(gallery){URL.revokeObjectURL(decoded.url);passed++}
+      else record(name,'',decoded.w+' × '+decoded.h+' · '+after[0]+' styles · '+after[1]+' labels · '+after[2]+' colors',decoded.url)
+    }catch(e){record(name,e.message)}
+    p.textContent='Rendered '+(id+1)+' of '+tests.length
+    if(id<tests.length-1)run(id+1)
+    else finish()
+  }
+  document.body.append(frame)
+  frame.src='mermaid-frame.html'
+}
+</script>
+</body></html>

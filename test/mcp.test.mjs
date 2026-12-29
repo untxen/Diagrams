@@ -27,8 +27,13 @@ test('real child process negotiates stdio, lists tools and creates a graph',asyn
     p.stdin.write(JSON.stringify({jsonrpc:'2.0',id,method,params})+'\n')
     return JSON.parse((await replies.next()).value).result
   }
-  assert.ok((await send(1,'initialize',{protocolVersion:'2025-11-25'})).capabilities.tools)
-  assert.equal((await send(2,'tools/list')).tools.length,7)
+  const hello=await send(1,'initialize',{protocolVersion:'2025-11-25'})
+  assert.ok(hello.capabilities.tools)
+  assert.equal(hello.serverInfo.version,'0.4.0')
+  assert.deepEqual((await send(2,'tools/list')).tools.map(t=>t.name).sort(),[
+    'diagram_analyze','diagram_chart','diagram_create','diagram_emit','diagram_import','diagram_pair',
+    'diagram_propose','diagram_read','diagram_status','diagram_template','diagram_templates'
+  ])
   const r=await send(3,'tools/call',{name:'diagram_create',arguments:{source:'App -> API'}})
   assert.equal(JSON.parse(r.content[0].text).model.nodes.length,2)
   p.stdin.end()
