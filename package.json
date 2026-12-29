@@ -1,8 +1,8 @@
 {
   "name": "diagrams-web-mcp",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "private": true,
-  "description": "Browser diagram editor and visual algorithm player with an optional, local stdio MCP for Codex and Claude Code",
+  "description": "Browser diagram editor, linked notebook and visual algorithm player with an optional, local stdio MCP for Codex and Claude Code",
   "type": "module",
   "bin": {"diagrams-mcp": "./mcp.mjs"},
   "files": ["docs/src", "cli.mjs", "mcp.mjs", "provider.mjs"],

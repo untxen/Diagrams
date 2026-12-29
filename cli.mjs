@@ -12,7 +12,7 @@ import {inputFormats,codeFormats,importDiagram,emitDiagram,analyzeDiagram,playba
 
 const inputs=['json','arrows',...inputFormats]
 const outputs=['json',...codeFormats,'svg','animated-svg','html','pdf']
-const help=`Diagrams 0.5.0
+const help=`Diagrams 0.6.0
 
   diagrams convert [input] [--from format] [--to format] [-o output] [--notes]
   diagrams analyze [input] [--from format] [--route start end] [--impact id] [--strict]

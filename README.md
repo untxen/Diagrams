@@ -1,8 +1,29 @@
 # Diagrams
 
-[**Open the editor**](https://untxen.github.io/Diagrams/) · [**Browse algorithms**](https://untxen.github.io/Diagrams/algorithms.html) · [Discover the demos](https://untxen.github.io/Diagrams/?view=discover) · [Watch a video upload](https://untxen.github.io/Diagrams/?template=youtube-storage&view=play&flow=1) · [Vector search lab](https://untxen.github.io/Diagrams/?template=vector-db&view=vectors) · [42U rack planner](https://untxen.github.io/Diagrams/?template=inference-rack&view=rack)
+[**Open the editor**](https://untxen.github.io/Diagrams/) · [**Second Brain**](https://untxen.github.io/Diagrams/?view=brain) · [**Browse algorithms**](https://untxen.github.io/Diagrams/algorithms.html) · [Discover the demos](https://untxen.github.io/Diagrams/?view=discover) · [Watch a video upload](https://untxen.github.io/Diagrams/?template=youtube-storage&view=play&flow=1) · [Vector search lab](https://untxen.github.io/Diagrams/?template=vector-db&view=vectors) · [42U rack planner](https://untxen.github.io/Diagrams/?template=inference-rack&view=rack)
 
 Explore a software system, change how it works, and turn the result into a diagram, a specification or a report. Diagrams runs on GitHub Pages with no installation or build step. An optional local MCP server connects the browser to Codex or Claude Code on the same computer.
+
+## Second Brain
+
+Open [Second Brain](https://untxen.github.io/Diagrams/?view=brain) from the toolbar. To try it without saving notes, open [a temporary notebook](https://untxen.github.io/Diagrams/?practice&view=brain), choose **Add 5 example notes** and follow **Edge caching** to **Eviction policies**. The attached LRU cache opens in the algorithm player. Close Second Brain to return to the canvas.
+
+- **Capture** an idea on Home with Ctrl/Cmd+Enter. Its first line supplies the title. **Today** reopens the same page throughout the day. **New note** offers outlines for a project, architecture decision, meeting, reading notes or a daily page.
+- **Connect** ideas with `[[Edge caching]]` or `[[Edge caching|cache strategy]]`. Type `[[` to see suggestions. Select **Read** to follow a link, create a missing page or check a task. Renaming a note updates incoming links. **Unwritten links** collects titles you can fill in later.
+- **Organize** notes into notebooks and add `#tags`. Start a line with `- [ ]` to add a task. The Tasks view updates the original note. Search with Ctrl/Cmd+K and combine terms such as `in:projects #video is:task`. Other filters include `is:starred`, `is:missing` and `is:unlinked`.
+- **Explore** the knowledge graph. Select a note or reference, drag a node, zoom with the wheel, or filter by text or tag. **Link notes** writes a link in the source note. **Create diagram** copies visible titles and connections to an independent, editable canvas. Note text and custom inputs remain in the notebook. The graph shows up to 110 items and 390 links at a time.
+
+### From diagrams and algorithms to notes
+
+1. Open a diagram and choose **Second Brain → Notes from nodes**. Review the titles and destination notebook. Each node becomes a note with its technical details, outgoing connections and a reference to the original node. Select a subset on the canvas first to limit the conversion. The notes are snapshots you can edit independently.
+2. To capture a single idea, use the brain icon on a selected node. **Attach** adds a saved diagram, individual node, gallery template or algorithm to an existing note. **For this diagram** and **For selection** find notes already linked to the canvas.
+3. In the algorithm player, choose **Save to Second Brain**. The new note includes the explanation and pseudocode for the current step. Its reference restores the playback position, comparison and custom inputs.
+
+### Saving and moving notebooks
+
+Second Brain autosaves created notes in IndexedDB for the current browser profile and site. There is no account or cross-device sync. Notes are separate from Copilot, MCP and diagram workspace backups. Practice mode uses temporary memory. Save quick captures explicitly. **Trash** lets you restore deleted notes. If another tab saves first, select **Merge changes from another tab** in the footer and review the copies.
+
+Choose **Back up** before clearing site data or changing devices. The ZIP includes one Markdown file per active note plus the full JSON backup, including Trash and any saved algorithm inputs. Back up linked diagrams separately. References identify them by document and node ID. Import a Second Brain ZIP or JSON file, or several Markdown or text files. Check the preview before merging. Existing notes are kept, and conflicting titles get a numeric suffix. The collection allows up to 5,000 notes, 120,000 characters per note and 100 references per note, subject to browser storage limits.
 
 ## Visual algorithms
 
@@ -257,4 +278,4 @@ node --test test/*.test.mjs
 node dev.mjs
 ```
 
-Open [the local editor](http://127.0.0.1:8080/) and [the diagram checks](http://127.0.0.1:8080/verify.html) or [the algorithm checks](http://127.0.0.1:8080/verify-algorithms.html). Use `?practice` to try the editor with temporary in-memory storage. To test pairing against that origin, run `node mcp.mjs --dev --web --copilot` in a separate terminal. GitHub Pages serves `main` from `/docs` directly. When releasing a new version, update the version query in the HTML and browser module imports together so cached assets stay compatible.
+Open [the local editor](http://127.0.0.1:8080/), [diagram checks](http://127.0.0.1:8080/verify.html), [algorithm checks](http://127.0.0.1:8080/verify-algorithms.html) or [Second Brain checks](http://127.0.0.1:8080/verify-brain.html). Use `?practice` to try the editor with temporary in-memory storage. To test pairing against that origin, run `node mcp.mjs --dev --web --copilot` in a separate terminal. GitHub Pages serves `main` from `/docs` directly. When releasing a new version, update the version query in the HTML and browser module imports together so cached assets stay compatible.
