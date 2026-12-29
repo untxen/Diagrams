@@ -1,5 +1,5 @@
-import {W,validate} from './model.js?v=0.5.0'
-import {height} from './draw.js?v=0.5.0'
+import {W,validate} from './model.js?v=0.6.0'
+import {height} from './draw.js?v=0.6.0'
 
 // Lay out the contents of each boundary first. To the outer graph a boundary
 // is a single box, including the header and padding used by draw.geometry().

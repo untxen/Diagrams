@@ -1,4 +1,4 @@
-import {check, step, esc, colors as c} from './algo-core.js?v=0.5.0'
+import {check, step, esc, colors as c} from './algo-core.js?v=0.6.0'
 
 const field=(key,label,value,hint)=>({key,label,value,hint})
 const example=(name,values)=>({name,values})

@@ -1,6 +1,6 @@
-import {esc} from './algo-core.js?v=0.5.0'
-import {frameAt, lastIndex} from './algo-player.js?v=0.5.0'
-import {saveBlob, makePNG} from './transfer.js?v=0.5.0'
+import {esc} from './algo-core.js?v=0.6.0'
+import {frameAt, lastIndex} from './algo-player.js?v=0.6.0'
+import {saveBlob, makePNG} from './transfer.js?v=0.6.0'
 
 function wrap(value, limit) {
   const lines = ['']

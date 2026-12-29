@@ -1,8 +1,8 @@
 // Static inventory only. Accept JSON or a bounded YAML subset with indented
 // mappings, lists, single-line flow collections and quoted strings. Never run
 // templates, expand variables, follow includes, read files or evaluate tags.
-import {check,validate} from './model.js?v=0.5.0'
-import {Graph,expect} from './interop-core.js?v=0.5.0'
+import {check,validate} from './model.js?v=0.6.0'
+import {Graph,expect} from './interop-core.js?v=0.6.0'
 
 export const composeExample=`name: video-library
 services:

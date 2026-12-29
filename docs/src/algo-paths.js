@@ -1,6 +1,6 @@
-import {byId} from './algo-catalog.js?v=0.5.0'
-import {esc} from './algo-core.js?v=0.5.0'
-import {$, icon, modal} from './algo-browser.js?v=0.5.0'
+import {byId} from './algo-catalog.js?v=0.6.0'
+import {esc} from './algo-core.js?v=0.6.0'
+import {$, icon, modal} from './algo-browser.js?v=0.6.0'
 
 // Short investigations. Each prompt points to an observable change in the trace.
 export const paths = [

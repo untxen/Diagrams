@@ -1,8 +1,8 @@
 // Read structure from the selected text only. Never load a URL, import a
 // module, evaluate a query or store a copy of the input in the document.
-import {composeExample,kubeExample,readCompose,readKubernetes} from './compose.js?v=0.5.0'
-import {check} from './model.js?v=0.5.0'
-import {Graph,expect} from './interop-core.js?v=0.5.0'
+import {composeExample,kubeExample,readCompose,readKubernetes} from './compose.js?v=0.6.0'
+import {check} from './model.js?v=0.6.0'
+import {Graph,expect} from './interop-core.js?v=0.6.0'
 
 const openExample={
   openapi:'3.1.0',info:{title:'Bookshop API',version:'1.0'},

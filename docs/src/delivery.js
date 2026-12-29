@@ -1,12 +1,12 @@
-import {kinds,links,types,validate} from './model.js?v=0.5.0'
-import {vector} from './draw.js?v=0.5.0'
-import {pathsFor} from './explore.js?v=0.5.0'
-import {makePNG,rasterize,pngBlob} from './transfer.js?v=0.5.0'
-import {clean} from './delivery-layout.js?v=0.5.0'
-import {word,powerPoint} from './delivery-office.js?v=0.5.0'
-import {pdf} from './delivery-pdf.js?v=0.5.0'
-import {html} from './delivery-html.js?v=0.5.0'
-export {zip} from './delivery-zip.js?v=0.5.0'
+import {kinds,links,types,validate} from './model.js?v=0.6.0'
+import {vector} from './draw.js?v=0.6.0'
+import {pathsFor} from './explore.js?v=0.6.0'
+import {makePNG,rasterize,pngBlob} from './transfer.js?v=0.6.0'
+import {clean} from './delivery-layout.js?v=0.6.0'
+import {word,powerPoint} from './delivery-office.js?v=0.6.0'
+import {pdf} from './delivery-pdf.js?v=0.6.0'
+import {html} from './delivery-html.js?v=0.6.0'
+export {zip} from './delivery-zip.js?v=0.6.0'
 
 const sources={current:'Current view',saved:'Saved view',reference:'Reference example'}
 const count=(n,label)=>n+' '+label+(n===1?'':'s')

@@ -1,10 +1,10 @@
 // Local, synchronous text interchange. Source text is parsed as data only.
-import {validate,check,types} from './model.js?v=0.5.0'
-import {caption} from './interop-core.js?v=0.5.0'
-import {readMermaid,writeMermaid} from './interop-mermaid.js?v=0.5.0'
-import {dslExample,readStructurizr,writeStructurizr} from './structurizr.js?v=0.5.0'
-import {readMarkdown,writeMarkdown,readDelimited,writeDelimited} from './interop-tables.js?v=0.5.0'
-export {layoutSource} from './interop-layout.js?v=0.5.0'
+import {validate,check,types} from './model.js?v=0.6.0'
+import {caption} from './interop-core.js?v=0.6.0'
+import {readMermaid,writeMermaid} from './interop-mermaid.js?v=0.6.0'
+import {dslExample,readStructurizr,writeStructurizr} from './structurizr.js?v=0.6.0'
+import {readMarkdown,writeMarkdown,readDelimited,writeDelimited} from './interop-tables.js?v=0.6.0'
+export {layoutSource} from './interop-layout.js?v=0.6.0'
 
 const flowExample=[
   'flowchart LR',

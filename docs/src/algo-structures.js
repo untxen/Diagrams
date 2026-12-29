@@ -1,4 +1,4 @@
-import {check, colors, esc, integer, nums, step} from './algo-core.js?v=0.5.0'
+import {check, colors, esc, integer, nums, step} from './algo-core.js?v=0.6.0'
 
 const {ink,muted,line,purple,orange,teal,blue,red}=colors
 const range=n=>Array.from({length:n},(_,i)=>i)

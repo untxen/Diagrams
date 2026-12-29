@@ -1,6 +1,6 @@
 // Read-only queries on a validated document. Results contain IDs, never document
 // objects or notes, so the same queries can be used by the editor and MCP.
-import {geometry} from './draw.js?v=0.5.0'
+import {geometry} from './draw.js?v=0.6.0'
 
 export const isModule=n=>n.type!=='note'&&n.type!=='boundary'
 

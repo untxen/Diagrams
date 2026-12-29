@@ -1,4 +1,4 @@
-import {check,colors,esc,integer,nums,step} from './algo-core.js?v=0.5.0'
+import {check,colors,esc,integer,nums,step} from './algo-core.js?v=0.6.0'
 
 const {ink,muted,line,purple,blue,teal,orange,red}=colors
 const white='#fff',light='#d8e6ff',quiet='#e9eef6',gold='#ffe4c7'

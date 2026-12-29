@@ -1,4 +1,4 @@
-import {check,colors,esc,integer,nums,step} from './algo-core.js?v=0.5.0'
+import {check,colors,esc,integer,nums,step} from './algo-core.js?v=0.6.0'
 
 function sortOpening({id},values){
   const n=values.length

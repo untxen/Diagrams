@@ -1,7 +1,7 @@
-import {icon as shared} from './draw.js?v=0.5.0'
-import {esc} from './algo-core.js?v=0.5.0'
-import {lessons, categories, featured, findLessons} from './algo-catalog.js?v=0.5.0'
-import {runTrace} from './algo-player.js?v=0.5.0'
+import {icon as shared} from './draw.js?v=0.6.0'
+import {esc} from './algo-core.js?v=0.6.0'
+import {lessons, categories, featured, findLessons} from './algo-catalog.js?v=0.6.0'
+import {runTrace} from './algo-player.js?v=0.6.0'
 
 const paths = {
   link:'M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-2 2m3 6a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l2-2',

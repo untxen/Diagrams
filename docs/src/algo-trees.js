@@ -1,4 +1,4 @@
-import {step,check,nums,integer,esc,colors as c} from './algo-core.js?v=0.5.0'
+import {step,check,nums,integer,esc,colors as c} from './algo-core.js?v=0.6.0'
 
 // Node identities follow keys through transplants and rotations. Parent links
 // belong to the live tree only. Playback steps hold plain, independent values.

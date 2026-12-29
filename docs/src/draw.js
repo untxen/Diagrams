@@ -1,8 +1,10 @@
-import {elbow} from './routing.js?v=0.5.0'
-export {height} from './model.js?v=0.5.0'
-import {W,types,height,wrap,details} from './model.js?v=0.5.0'
+import {elbow} from './routing.js?v=0.6.0'
+export {height} from './model.js?v=0.6.0'
+import {W,types,height,wrap,details} from './model.js?v=0.6.0'
 export const esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'","&apos;")
 const paths={
+  pencil:'M4 16 16.8 3.2a2 2 0 0 1 2.8 0l1.2 1.2a2 2 0 0 1 0 2.8L8 20l-5 1zM14 6l4 4',
+  brain:'M12 5a4 4 0 0 0-7.9 1A4.3 4.3 0 0 0 3 13.8 4.4 4.4 0 0 0 5 19a4 4 0 0 0 7 0V5a4 4 0 0 1 7.9 1A4.3 4.3 0 0 1 21 13.8 4.4 4.4 0 0 1 19 19a4 4 0 0 1-7 0M5 6q0 3 3 3M5 18q-1-3 2-4m12-8q0 3-3 3m3 9q1-3-2-4M8 11l4 2 4-2',
   compass:'M12 2a10 10 0 1 1-10 10A10 10 0 0 1 12 2zm4.8 5.2-3 6.6-6.6 3 3-6.6z',
   pointer:'M4 3l16 9-7 1-3 7z',hand:'M7 12V5a1.5 1.5 0 0 1 3 0v5-7a1.5 1.5 0 0 1 3 0v7-6a1.5 1.5 0 0 1 3 0v7-4a1.5 1.5 0 0 1 3 0v9q0 6-7 6-4 0-7-6l-2-4q0-3 4 0',
   undo:'M9 5 4 10l5 5M4 10h10q6 0 6 6v2',redo:'m15 5 5 5-5 5m5-5H10q-6 0-6 6v2',

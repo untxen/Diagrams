@@ -1,8 +1,8 @@
-import {check,validate,uid} from './model.js?v=0.5.0'
-import {templateStore} from './library.js?v=0.5.0'
-import {fileName} from './transfer.js?v=0.5.0'
-import {readPlan} from './rack-lab.js?v=0.5.0'
-import {zip,readZip} from './delivery-zip.js?v=0.5.0'
+import {check,validate,uid} from './model.js?v=0.6.0'
+import {templateStore} from './library.js?v=0.6.0'
+import {fileName} from './transfer.js?v=0.6.0'
+import {readPlan} from './rack-lab.js?v=0.6.0'
+import {zip,readZip} from './delivery-zip.js?v=0.6.0'
 
 const format='diagrams.workspace/v1'
 const draftKey='mermaid.drafts',templatesKey='template.library.v1'

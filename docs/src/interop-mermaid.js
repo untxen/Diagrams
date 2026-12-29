@@ -1,5 +1,5 @@
-import {types} from './model.js?v=0.5.0'
-import {Graph,decodeEntities,direction,expect} from './interop-core.js?v=0.5.0'
+import {types} from './model.js?v=0.6.0'
+import {Graph,decodeEntities,direction,expect} from './interop-core.js?v=0.6.0'
 
 // Keep generated IDs clear of Mermaid keywords and link tokens, including
 // user IDs such as "end", "click", "x" and "a--b". The type remains readable.

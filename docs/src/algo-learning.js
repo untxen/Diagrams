@@ -1,6 +1,6 @@
 // Small, bounded numerical experiments. Inputs choose a built-in function or
 // supply numeric observations. No formulas are evaluated from strings.
-import {check,colors,esc,integer,nums,step} from './algo-core.js?v=0.5.0'
+import {check,colors,esc,integer,nums,step} from './algo-core.js?v=0.6.0'
 
 const {ink,muted,blue,purple,teal,orange,red,line}=colors
 const range=n=>Array.from({length:n},(_,i)=>i)

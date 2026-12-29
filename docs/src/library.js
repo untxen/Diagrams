@@ -1,8 +1,8 @@
-import {templates,lookup,createTemplate,searchTemplates} from './templates.js?v=0.5.0'
-import {icon,esc,geometry,bounds,ink,silhouette,shapeOutline,vector} from './draw.js?v=0.5.0'
-import {charts as starters} from './charts.js?v=0.5.0'
-import {check,kinds,types,validate} from './model.js?v=0.5.0'
-import {copyDocument,saveBlob} from './transfer.js?v=0.5.0'
+import {templates,lookup,createTemplate,searchTemplates} from './templates.js?v=0.6.0'
+import {icon,esc,geometry,bounds,ink,silhouette,shapeOutline,vector} from './draw.js?v=0.6.0'
+import {charts as starters} from './charts.js?v=0.6.0'
+import {check,kinds,types,validate} from './model.js?v=0.6.0'
+import {copyDocument,saveBlob} from './transfer.js?v=0.6.0'
 
 const colors={Streaming:'#ad4336',Social:'#2363a7',Desktop:'#12667b',Web:'#5742b7',Cloud:'#006aa1',C4:'#5e48cd',AI:'#94529c',Engineering:'#126e63',Industrial:'#a35918',Basics:'#46567a'}
 colors['Design patterns']='#7643ae'
@@ -329,7 +329,7 @@ export function libraryUI({dialog,content,show,openDocument,restore,readLibrary,
       button.textContent='Preparing…'
       message('')
       try{
-        const {collectionZip}=await import('./collection.js?v=0.5.0')
+        const {collectionZip}=await import('./collection.js?v=0.6.0')
         const archive=await collectionZip(items,async (i,total)=>{
           if(!button.isConnected||!dialog.open)throw Error('Export canceled.')
           button.textContent=i+' / '+total

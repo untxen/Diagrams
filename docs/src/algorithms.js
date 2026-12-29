@@ -1,9 +1,9 @@
-import {defaults, esc} from './algo-core.js?v=0.5.0'
-import {byId, lessons} from './algo-catalog.js?v=0.5.0'
-import {comparable, frameAt, delay, lastIndex, pairedTrace, paint, readLink, runTrace, shareLink} from './algo-player.js?v=0.5.0'
-import {$, gallery, icon, library, modal, options} from './algo-browser.js?v=0.5.0'
-import {saveLesson} from './algo-export.js?v=0.5.0'
-import {learningPaths, paths} from './algo-paths.js?v=0.5.0'
+import {defaults, esc} from './algo-core.js?v=0.6.0'
+import {byId, lessons} from './algo-catalog.js?v=0.6.0'
+import {comparable, frameAt, delay, lastIndex, pairedTrace, paint, readLink, runTrace, shareLink} from './algo-player.js?v=0.6.0'
+import {$, gallery, icon, library, modal, options} from './algo-browser.js?v=0.6.0'
+import {saveLesson} from './algo-export.js?v=0.6.0'
+import {learningPaths, paths} from './algo-paths.js?v=0.6.0'
 
 const embedded = window.parent !== window
 const practice = new URL(location.href).searchParams.has('practice')
@@ -436,6 +436,19 @@ $('export').onclick=()=>{
     $('dialog').close()
     try {await saveLesson(trace,second,index,b.dataset.ext)}
     catch (error) {notify(error.message)}
+  }
+}
+if ($('remember')) $('remember').onclick=()=>{
+  pause()
+  const url=new URL(shareLink(location.href,trace,second,index))
+  const run=url.search+url.hash
+  if(embedded)parent.postMessage({type:'diagrams:remember-lesson',run},location.origin)
+  else {
+    const dest=new URL('./',location.href)
+    dest.searchParams.set('view','brain')
+    if(practice)dest.searchParams.set('practice','')
+    dest.hash=new URLSearchParams({lesson:run}).toString()
+    location.assign(dest)
   }
 }
 if (embedded) {

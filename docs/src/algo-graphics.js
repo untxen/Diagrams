@@ -1,5 +1,5 @@
 // Graphics and computational geometry use an integer lattice with y increasing upward.
-import {step, check, esc, nums, integer, colors} from './algo-core.js?v=0.5.0'
+import {step, check, esc, nums, integer, colors} from './algo-core.js?v=0.6.0'
 
 const {ink, muted, line, purple, teal, blue, orange, red} = colors
 const W = 18, H = 10, EPS = 1e-8

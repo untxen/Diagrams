@@ -1,6 +1,6 @@
-import {validate,check,uid,chain,propose,changes} from './model.js?v=0.5.0'
-import {vector,esc} from './draw.js?v=0.5.0'
-import {createTemplate,lookup} from './templates.js?v=0.5.0'
+import {validate,check,uid,chain,propose,changes} from './model.js?v=0.6.0'
+import {vector,esc} from './draw.js?v=0.6.0'
+import {createTemplate,lookup} from './templates.js?v=0.6.0'
 
 export const maxBytes=2*1024*1024
 export const copyDocument=d=>validate({...structuredClone(d),id:uid('d'),revision:0})

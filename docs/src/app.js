@@ -1,23 +1,23 @@
-import {localQuestion} from './local.js?v=0.5.0'
-import {discover} from './discover.js?v=0.5.0'
-import {gestures} from './gestures.js?v=0.5.0'
-import {navigatorMap} from './navigator.js?v=0.5.0'
-import {createReview} from './review.js?v=0.5.0'
-import {playDiagram} from './playback.js?v=0.5.0'
-import {charts as chartStarters} from './charts.js?v=0.5.0'
-import {chartStudio,chartFor} from './mermaid-studio.js?v=0.5.0'
-import {workspace,versions,styles,alignment} from './workspace.js?v=0.5.0'
-import {importStudio,exportStudio} from './studio.js?v=0.5.0'
-import {viewsFor,saveBlob} from './transfer.js?v=0.5.0'
-import {fragment,paste,selectedBounds,insertOnEdge} from './editing.js?v=0.5.0'
-import {keepConnectedWalks,empty,types,kinds,links,shapes,node,edge,free,chain,extend,propose,changes,example,validate,check,uid,W,H} from './model.js?v=0.5.0'
-import {icon,esc,scene,geometry} from './draw.js?v=0.5.0'
-import {bridge} from './bridge.js?v=0.5.0'
-import {libraryUI} from './library.js?v=0.5.0'
-import {walkDesigner} from './walks.js?v=0.5.0'
-import {createExplorer,pathsFor} from './explore.js?v=0.5.0'
-import {addReferenceNotes} from './platforms.js?v=0.5.0'
-import {lookup,createTemplate,searchTemplates,orient,arrange} from './templates.js?v=0.5.0'
+import {localQuestion} from './local.js?v=0.6.0'
+import {discover} from './discover.js?v=0.6.0'
+import {gestures} from './gestures.js?v=0.6.0'
+import {navigatorMap} from './navigator.js?v=0.6.0'
+import {createReview} from './review.js?v=0.6.0'
+import {playDiagram} from './playback.js?v=0.6.0'
+import {charts as chartStarters} from './charts.js?v=0.6.0'
+import {chartStudio,chartFor} from './mermaid-studio.js?v=0.6.0'
+import {workspace,versions,styles,alignment} from './workspace.js?v=0.6.0'
+import {importStudio,exportStudio} from './studio.js?v=0.6.0'
+import {viewsFor,saveBlob} from './transfer.js?v=0.6.0'
+import {fragment,paste,selectedBounds,insertOnEdge} from './editing.js?v=0.6.0'
+import {keepConnectedWalks,empty,types,kinds,links,shapes,node,edge,free,chain,extend,propose,changes,example,validate,check,uid,W,H} from './model.js?v=0.6.0'
+import {icon,esc,scene,geometry} from './draw.js?v=0.6.0'
+import {bridge} from './bridge.js?v=0.6.0'
+import {libraryUI} from './library.js?v=0.6.0'
+import {walkDesigner} from './walks.js?v=0.6.0'
+import {createExplorer,pathsFor} from './explore.js?v=0.6.0'
+import {addReferenceNotes} from './platforms.js?v=0.6.0'
+import {lookup,createTemplate,searchTemplates,orient,arrange} from './templates.js?v=0.6.0'
 const $=id=>document.getElementById(id)
 const qa=s=>[...document.querySelectorAll(s)]
 const one=s=>document.querySelector(s)
@@ -190,7 +190,7 @@ async function lab(id){
       openImported(d)
       panel(!small(),'explore')
     }}
-    const module=id==='rack'?await import('./rack-lab.js?v=0.5.0'):await import('./vector-lab.js?v=0.5.0')
+    const module=id==='rack'?await import('./rack-lab.js?v=0.6.0'):await import('./vector-lab.js?v=0.6.0')
     if(current!==source||review||dialog.open)return
     if(id==='rack')module.rackLab(api,source.templateId)
     else module.vectorLab(api)
@@ -226,20 +226,54 @@ document.addEventListener('drop',guard(e=>{
   if(!review&&!dialog.open)importer('mermaid','',e.dataTransfer.files)
 }))
 // Keep the canvas, selection, undo stack and temporary practice document intact.
-function algorithms(){
+let brainWorkspace
+async function secondBrain(mode='home',run=''){
+  const host=$('brainSpace')
+  if(!host){toast('Reload Diagrams to open Second Brain.');return}
+  if(review||host.open)return
+  try{
+    if(!brainWorkspace){
+      const {createBrain}=await import('./brain.js?v=0.6.0')
+      brainWorkspace=createBrain(host,{
+        practice,readLibrary,storage,
+        context:()=>({current,selected:current.model.nodes.filter(n=>selection.includes(n.id))}),
+        openDiagram(d,nodeId){
+          if(d.id!==current.id&&openDocument(d)===false)return false
+          if(nodeId){
+            selection=[nodeId];render();fit(selection)
+            if(!small())panel(true,'explore')
+          }
+          return true
+        },
+        play:run=>algorithms(run)
+      })
+    }
+    await brainWorkspace.open(mode,run)
+  }catch(error){toast(error.message)}
+}
+if($('brain'))on('brain',()=>secondBrain())
+function algorithms(run=''){
   const shell=$('algorithmLab')
   if(!shell){toast('Reload Diagrams to open Algorithms.');return}
   if(shell.open||review)return
   const frame=document.createElement('iframe')
   frame.title='Visual algorithms'
-  frame.src='algorithms.html'+(practice?'?practice':'')
+  const url=new URL('algorithms.html'+(typeof run==='string'?run:''),location.href)
+  if(practice)url.searchParams.set('practice','')
+  frame.src=url.href
   shell.replaceChildren(frame)
   shell.onclose=()=>shell.replaceChildren()
   shell.showModal()
   frame.focus()
 }
 window.addEventListener('message',e=>{
-  if(e.origin===location.origin&&e.data==='diagrams:close-algorithms'&&e.source===$('algorithmLab')?.firstElementChild?.contentWindow)$('algorithmLab').close()
+  const lab=$('algorithmLab')
+  if(e.origin!==location.origin||!lab?.open||e.source!==lab.firstElementChild?.contentWindow)return
+  if(e.data==='diagrams:close-algorithms')lab.close()
+  if(e.data?.type==='diagrams:remember-lesson'&&typeof e.data.run==='string'&&e.data.run.length<=20000){
+    lab.close()
+    secondBrain('lesson',e.data.run)
+  }
 })
 if($('algorithms'))on('algorithms',algorithms)
 function tour(){
@@ -248,7 +282,7 @@ function tour(){
     return openDocument(createTemplate(id),null,true)!==false
   }
   discover(studioAPI(),{
-    gallery,lab,algorithms,
+    gallery,lab,algorithms,brain:()=>secondBrain(),
     explore:id=>{if(example(id))panel(true,'explore')},
     walk:(id,i=0)=>{
       if(!example(id))return
@@ -262,6 +296,8 @@ function tour(){
 function quick(term=''){
   const actions=[
     ['Discover diagrams, labs and tutorials','','compass',tour],
+    ['Second Brain · linked notes and knowledge graph','','brain',()=>secondBrain(),'notebooks wiki backlinks tasks journal'],
+    ['Remember this diagram or selection','','note',()=>secondBrain('capture'),'second brain create linked note'],
     ['Algorithms · learn step by step','','broker',algorithms,'binary search red black tree sorting graph play graphics Bresenham'],
     ['Browse templates','/','system',gallery.browse],
     ['Find documents and Mermaid drafts','','open',documents],
@@ -419,13 +455,14 @@ function render(){
   inspector.update(d,selection,locked)
   $('welcome').hidden=!!m.nodes.length||locked
   $('undo').disabled=!previous.length||locked;$('redo').disabled=!following.length||locked
-  for(const el of qa('#toptools button,#palette button,#files,#doc,#new,#quick,#algorithms,#discover,#play,#import,#export,#submit,#share'))el.disabled=locked
+  for(const el of qa('#toptools button,#palette button,#files,#doc,#new,#quick,#brain,#algorithms,#discover,#play,#import,#export,#submit,#share'))el.disabled=locked
   $('selection').hidden=!selection.length||locked
   const first=picked(selection[0])
   $('scope').textContent=first&&!locked?'Selection · '+selection.map(id=>picked(id)?.label||'Connection').join(', '):''
   if(first&&!locked){
     $('selection').innerHTML=(selection.length===1?`<button data-do="edit">${icon('text')}Edit</button>`:'')+
       (selection.length===1&&$('explore')?`<button data-do="explore">${icon('info')}Explore</button>`:'')+
+      (!first?.source?`<button data-do="remember" title="Remember selection in Second Brain" aria-label="Remember selection in Second Brain">${icon('brain')}</button>`:'')+
       (first?.source&&selection.length===1?
           `<button data-do="insert" title="Insert a module on this connection">${icon('plus')}Insert</button>`:
           `<button data-do="more" title="Shape, grouping and alignment">${icon('more')}Tools</button>`)+
@@ -502,6 +539,7 @@ on('selection',guard(e=>{
   const a=e.target.closest('button')?.dataset.do
   if(a==='clear'){selection=[];render()}
   if(a==='explore')panel(true,'explore')
+  if(a==='remember')secondBrain('capture')
   if(a==='delete')remove()
   if(a==='edit')edit(selection[0])
   if(a==='duplicate')duplicate()
@@ -639,7 +677,7 @@ stage.onpointercancel=()=>drop(true)
 
 document.addEventListener('keydown',guard(e=>{
   if(e.key==='Escape'&&drag){drop(true);return}
-  if(dialog.open||$('algorithmLab')?.open||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||drag)return
+  if(dialog.open||$('algorithmLab')?.open||$('brainSpace')?.open||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||drag)return
   const k=e.key.toLowerCase(),ctrl=e.ctrlKey||e.metaKey
   if(k==='escape'){
     hidePeek()
@@ -979,6 +1017,12 @@ if(window.top!==window.self){
   if(starter)charts({chart:starter.id})
   else if(tab==='discover')tour()
   else if(tab==='algorithms')algorithms()
+  else if(tab==='brain'){
+    const hash=new URLSearchParams(location.hash.slice(1))
+    const run=hash.get('lesson')
+    if(run)history.replaceState(null,'',location.pathname+location.search)
+    secondBrain(run?'lesson':'home',run)
+  }
   else if(params.has('library'))gallery.collection(params.get('library'))
   else if(['vectors','rack'].includes(tab))lab(tab)
   else if(tab==='play'&&current.model.edges.length){

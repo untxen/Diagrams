@@ -1,8 +1,8 @@
 // Editable diagrams.net cells. The graph's labels, coordinates and terminals
 // remain authoritative when someone edits the exported file in draw.io.
-import {check,validate,kinds,types,links,shapes,themes,routes,W,height} from './model.js?v=0.5.0'
-import {esc,geometry,ink,palettes} from './draw.js?v=0.5.0'
-import {Graph,caption,decodeEntities} from './interop-core.js?v=0.5.0'
+import {check,validate,kinds,types,links,shapes,themes,routes,W,height} from './model.js?v=0.6.0'
+import {esc,geometry,ink,palettes} from './draw.js?v=0.6.0'
+import {Graph,caption,decodeEntities} from './interop-core.js?v=0.6.0'
 
 const limit=2*1024*1024
 const sizeError='Use up to 2 MiB of draw.io XML, including the expanded first page.'

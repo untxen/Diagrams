@@ -1,11 +1,11 @@
 // Public samples and personal templates share one portable, script-free index.
 // The ZIP contains independent files and never reads the browser workspace.
-import {esc,vector} from './draw.js?v=0.5.0'
-import {check,validate} from './model.js?v=0.5.0'
-import {templates,createTemplate} from './templates.js?v=0.5.0'
-import {charts} from './charts.js?v=0.5.0'
-import {publish,zip} from './delivery.js?v=0.5.0'
-import {emitSource} from './interop.js?v=0.5.0'
+import {esc,vector} from './draw.js?v=0.6.0'
+import {check,validate} from './model.js?v=0.6.0'
+import {templates,createTemplate} from './templates.js?v=0.6.0'
+import {charts} from './charts.js?v=0.6.0'
+import {publish,zip} from './delivery.js?v=0.6.0'
+import {emitSource} from './interop.js?v=0.6.0'
 
 export const starters=()=>[...templates.map(template=>({template})),...charts.map(chart=>({chart}))]
 const link=(file,caption)=>`<a href="${esc(file)}">${esc(caption)}</a>`

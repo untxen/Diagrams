@@ -1,4 +1,4 @@
-import {check, step, esc, colors as c} from './algo-core.js?v=0.5.0'
+import {check, step, esc, colors as c} from './algo-core.js?v=0.6.0'
 
 // Right-handed coordinates, +y up. Angles inside the solvers are radians.
 const pi=Math.PI, rad=pi/180, origin=[0,0], base=[261,200], unit=31

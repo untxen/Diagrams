@@ -1,4 +1,4 @@
-import {check, step, integer, nums, esc, colors as c} from './algo-core.js?v=0.5.0'
+import {check, step, integer, nums, esc, colors as c} from './algo-core.js?v=0.6.0'
 
 const range=n=>Array.from({length:n},(_,i)=>i)
 const field=(key,label,value,hint)=>({key,label,value,hint})

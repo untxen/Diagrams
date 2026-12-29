@@ -1,4 +1,4 @@
-import {check, defaults} from './algo-core.js?v=0.5.0'
+import {check, defaults} from './algo-core.js?v=0.6.0'
 
 // Run only bounded, built-in algorithms. A link can supply field values, never executable code.
 export function runTrace(lesson, changes={}) {

@@ -1,7 +1,7 @@
-import {check,validate,links} from './model.js?v=0.5.0'
-import {pathsFor} from './explore.js?v=0.5.0'
-import {shortestPath,isModule} from './analysis.js?v=0.5.0'
-import {esc,icon,bounds,geometry,scene} from './draw.js?v=0.5.0'
+import {check,validate,links} from './model.js?v=0.6.0'
+import {pathsFor} from './explore.js?v=0.6.0'
+import {shortestPath,isModule} from './analysis.js?v=0.6.0'
+import {esc,icon,bounds,geometry,scene} from './draw.js?v=0.6.0'
 
 export function saveWalk(d,index,name,edges){
   const next=structuredClone(d)
