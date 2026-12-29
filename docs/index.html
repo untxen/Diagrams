@@ -7,13 +7,13 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; frame-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://127.0.0.1:4178 http://127.0.0.1:4179; base-uri 'none'; form-action 'none'; object-src 'none'">
   <title>Diagrams</title>
   <link rel="icon" href="icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="app.css?v=0.4.0">
-  <link rel="stylesheet" href="studio.css?v=0.4.0">
-  <link rel="stylesheet" href="review.css?v=0.4.0">
-  <link rel="stylesheet" href="library.css?v=0.4.0">
-  <link rel="stylesheet" href="chart-fields.css?v=0.4.0">
-  <link rel="stylesheet" href="vector-lab.css?v=0.4.0">
-  <link rel="stylesheet" href="rack-lab.css?v=0.4.0">
+  <link rel="stylesheet" href="app.css?v=0.5.0">
+  <link rel="stylesheet" href="studio.css?v=0.5.0">
+  <link rel="stylesheet" href="review.css?v=0.5.0">
+  <link rel="stylesheet" href="library.css?v=0.5.0">
+  <link rel="stylesheet" href="chart-fields.css?v=0.5.0">
+  <link rel="stylesheet" href="vector-lab.css?v=0.5.0">
+  <link rel="stylesheet" href="rack-lab.css?v=0.5.0">
 </head>
 <body>
 <header>
@@ -22,6 +22,7 @@
   <button id="doc" title="Open or rename"><span id="name">Untitled</span><i data-icon="down"></i></button>
   <span id="saved" role="status">Local</span>
   <div class="fill"></div>
+  <button id="algorithms" title="Browse algorithms and play them step by step" aria-label="Algorithms"><i data-icon="broker"></i><span>Algorithms</span></button>
   <button id="discover" title="Discover diagrams, labs and tutorials" aria-label="Discover"><i data-icon="compass"></i><span>Discover</span></button>
   <button id="quick" title="Find nodes and commands (Ctrl+K)" aria-label="Find nodes and commands"><i data-icon="search"></i><kbd>Ctrl K</kbd></button>
   <button id="undo" data-icon="undo" title="Undo (Ctrl+Z)"></button>
@@ -147,7 +148,8 @@
 </main>
 <section id="preview" hidden aria-label="Proposed changes"><div><strong id="summary"></strong><small id="extra"></small></div><div class="bar"><button id="reject" class="border">Discard</button><button id="accept" class="primary">Apply changes</button></div></section>
 <div id="toast" role="status" hidden></div>
+<dialog id="algorithmLab" aria-label="Algorithms"></dialog>
 <dialog id="dialog" aria-labelledby="caption"><div class="bar"><h2 id="caption"></h2><div class="fill"></div><button id="close" title="Close" data-icon="close"></button></div><div id="content"></div></dialog>
-<script type="module" src="src/app.js?v=0.4.0"></script>
+<script type="module" src="src/app.js?v=0.5.0"></script>
 </body>
 </html>

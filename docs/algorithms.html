@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <title>Algorithms · Diagrams</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="algorithms.css?v=0.5.0">
+</head>
+<body>
+<header>
+  <a id="editor" href="./" title="Return to Diagrams" aria-label="Return to Diagrams"><img src="icon.svg" alt="" width="31" height="31"><strong>Diagrams</strong></a>
+  <span class="divider"></span>
+  <button id="browse" class="tinted" title="Browse all algorithms (/)"><i data-icon="system"></i>Algorithms<span id="total"></span><i data-icon="down"></i></button>
+  <span class="fill"></span>
+  <button id="paths" title="Learning paths" aria-label="Learning paths"><i data-icon="map"></i><span>Learning paths</span></button>
+  <button id="shortcuts" aria-label="Keyboard shortcuts" title="Keyboard shortcuts (?)"><i data-icon="keys"></i></button>
+  <button id="share" aria-label="Share this step" title="Share this step"><i data-icon="link"></i><span>Share</span></button>
+  <button id="export" class="border" aria-label="Export" title="Export"><i data-icon="export"></i><span>Export</span></button>
+  <button id="exit" aria-label="Close algorithms" title="Return to Diagrams" hidden><i data-icon="close"></i></button>
+</header>
+<div id="layout">
+  <nav aria-label="Algorithm library">
+    <div class="navhead">
+      <div class="row"><h2>Library</h2><span class="fill"></span><button class="link" id="gallery">View gallery <i data-icon="arrow"></i></button></div>
+      <label class="search"><i data-icon="search"></i><input id="query" type="search" placeholder="Find an algorithm" aria-label="Search algorithms" autocomplete="off"><kbd>/</kbd></label>
+      <div class="segment" id="collection" role="group" aria-label="Library filter">
+        <button data-list="" aria-pressed="true">All</button>
+        <button data-list="starred" aria-pressed="false">Starred</button>
+        <button data-list="recent" aria-pressed="false">Recent</button>
+      </div>
+    </div>
+    <div id="results"></div>
+    <div class="navfoot"><div class="row"><span id="progressLabel"></span><span class="fill"></span><button id="surprise" title="Open a random unviewed lesson" class="link"><i data-icon="shuffle"></i>Surprise me</button></div><progress id="progress" aria-label="Lessons explored"></progress></div>
+  </nav>
+  <main>
+    <div id="content">
+      <section id="heading">
+        <div>
+          <div class="row labels"><button class="link" id="category"></button><span id="level"></span></div>
+          <div class="row"><h1 id="name">Algorithms</h1><button id="star" aria-label="Star algorithm" title="Star algorithm" aria-pressed="false"><i data-icon="star"></i></button></div>
+          <p id="summary">Loading the visual library…</p>
+        </div>
+        <div class="row actions">
+          <button id="compare" class="border" aria-pressed="false" hidden><i data-icon="horizontal"></i>Compare</button>
+          <button id="edit" class="border"><i data-icon="tune"></i>Change input</button>
+          <button id="focus" class="border" aria-label="Focus mode" title="Focus mode (F)" aria-pressed="false"><i data-icon="fit"></i></button>
+        </div>
+      </section>
+      <section id="path" hidden aria-label="Learning path"></section>
+      <div class="workspace">
+        <section id="player" aria-label="Visualization and playback">
+          <div id="pairing" hidden>
+            <label id="leftName"></label><label>Compare with <select id="partner"></select></label>
+          </div>
+          <div id="live" class="panel" hidden></div>
+          <div class="panel stage">
+            <div class="visuals">
+              <article id="first">
+                <div id="legend" class="legend"></div>
+                <div class="artViewport"><svg id="image" viewBox="0 0 800 400" xmlns="http://www.w3.org/2000/svg" font-family="Arial,sans-serif" role="img"></svg></div>
+                <dl class="stats" id="stats"></dl>
+              </article>
+              <article id="second" hidden>
+                <div id="legendB" class="legend"></div>
+                <div class="artViewport"><svg id="imageB" viewBox="0 0 800 400" xmlns="http://www.w3.org/2000/svg" font-family="Arial,sans-serif" role="img"></svg></div>
+                <dl class="stats" id="statsB"></dl>
+              </article>
+            </div>
+            <div id="controls">
+              <div class="row">
+                <button id="restart" title="First step (Home)" aria-label="First step"><i data-icon="restart"></i></button>
+                <button id="prev" title="Previous step (←)" aria-label="Previous step"><i data-icon="prev"></i></button>
+                <button id="play" class="primary" title="Play or pause (Space)"><i data-icon="play"></i>Play</button>
+                <button id="next" title="Next step (→)" aria-label="Next step"><i data-icon="next"></i></button>
+                <button id="end" title="Last step (End)" aria-label="Last step"><i data-icon="endstep"></i></button>
+                <span class="fill"></span>
+                <output id="count" for="seek"></output>
+                <select id="speed" aria-label="Playback speed" title="Playback speed">
+                  <option value="0.25">0.25×</option><option value="0.5">0.5×</option>
+                  <option value="1" selected>1×</option><option value="1.5">1.5×</option>
+                  <option value="2">2×</option><option value="4">4×</option><option value="8">8×</option>
+                </select>
+              </div>
+              <input id="seek" type="range" min="0" max="0" value="0" step="1" aria-label="Playback position">
+            </div>
+          </div>
+          <div id="explanation" aria-live="polite" aria-atomic="true">
+            <article id="note" class="panel note"></article>
+            <article id="noteB" class="panel note" hidden></article>
+          </div>
+          <p id="comparisonInfo" hidden></p>
+          <div class="row extras">
+            <span>Try another input</span>
+            <div id="examples" class="row"></div>
+          </div>
+        </section>
+        <aside aria-label="Algorithm guide">
+          <section class="panel" id="codePanel">
+            <div class="row paneltitle"><i data-icon="code"></i><h2>Pseudocode</h2><span class="fill"></span><button id="clear" class="link" hidden>Clear stops</button></div>
+            <div id="lines"></div>
+            <div class="tip"><span class="breakpoint"></span>Click a line to pause there during play.</div>
+          </section>
+          <section class="panel detail">
+            <h2>How it works</h2>
+            <p id="why"></p>
+            <dl class="cost"><div><dt>Time</dt><dd id="time"></dd></div><div><dt>Space</dt><dd id="space"></dd></div></dl>
+          </section>
+          <section class="panel detail" id="secondCost" hidden><h2 id="otherName"></h2><p id="otherWhy"></p><dl class="cost"><div><dt>Time</dt><dd id="otherTime"></dd></div><div><dt>Space</dt><dd id="otherSpace"></dd></div></dl></section>
+          <section id="related"><h2>Explore next</h2><div id="suggestions"></div></section>
+        </aside>
+      </div>
+    </div>
+  </main>
+</div>
+<dialog id="dialog" aria-labelledby="modalHeading"><div class="row modalhead"><h2 id="modalHeading"></h2><span class="fill"></span><button id="dismiss" aria-label="Close" title="Close"><i data-icon="close"></i></button></div><div id="modal"></div></dialog>
+<div id="toast" role="status" hidden></div>
+<noscript>Enable JavaScript to run the visual lessons. All calculations run in your browser.</noscript>
+<script type="module" src="src/algorithms.js?v=0.5.0"></script>
+</body>
+</html>

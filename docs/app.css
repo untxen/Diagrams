@@ -168,3 +168,11 @@ dialog.library:has(#cloudFilters:not([hidden])) #cards{height:clamp(150px,calc(9
 @media(max-width:1050px){#origin{top:74px;right:12px}}
 @media(max-width:760px){#cards{grid-template-columns:repeat(2,minmax(0,1fr))}.mini{height:105px}.about{top:110px}.filters{flex-wrap:nowrap;overflow-x:auto;padding:2px 1px 5px}dialog.library{padding:14px}.cardBody{padding:9px}.cardBody strong{font-size:13px}.byline{font-size:11px;max-width:82%}}
 @media(max-width:530px){#cards{grid-template-columns:1fr;padding-right:3px;height:calc(92dvh - 256px)}.pick{display:grid;grid-template-columns:34% 1fr}.mini{padding:8px;height:100%}.about{top:0;right:0;padding:5px}.cardBody{min-height:104px;align-content:center}.detail-mini{height:130px}#origin{top:63px;left:10px;right:auto}#origin button{min-height:27px}}
+
+#algorithms{color:#5640cc;background:var(--tint)}
+#algorithms:hover{background:#e5e0ff}
+#algorithmLab{margin:0;padding:0;width:100vw;height:100dvh;max-width:none;max-height:none;border-radius:0;overflow:hidden}
+#algorithmLab iframe{display:block;width:100%;height:100%;border:0}
+@media(min-width:901px) and (max-width:1180px){header #discover{display:none}header button{padding-inline:7px}}
+@media(max-width:540px){header #quick{display:none}}
+@media(max-width:355px){header #import{display:none}}
